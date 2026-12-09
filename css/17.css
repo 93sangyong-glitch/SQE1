@@ -1,0 +1,10 @@
+
+/* 소제목(1. 2. 3.): 짧고 굵은 머리 선 + 큰 글씨 — 줄은 위에 짧게 한 번만 */
+.pane h4{font-size:clamp(19px,2.1vw,23px)!important;margin-top:2.4em!important}
+.pane h4::before{content:"";display:block;width:34px;height:4px;border-radius:2px;background:var(--ink);margin:0 0 10px}
+.pane h3 + h4{margin-top:1.4em!important}
+/* 한 줄씩 읽기 */
+body.focusread .pane .fr-done > :not(ul):not(ol):not(.kobar),body.focusread .pane p.fr-done{color:color-mix(in srgb,var(--sub) 75%,var(--paper))!important}
+body.focusread .pane .fr-done strong,body.focusread .pane .fr-done .eg{color:inherit!important}
+body.focusread .pane .fr-cur{background:color-mix(in srgb,var(--ess) 10%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--ess) 10%,transparent);border-radius:3px}
+.tools .frbtn[aria-pressed=true]{background:var(--ess);color:var(--paper);border-color:var(--ess)}

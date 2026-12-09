@@ -1,0 +1,11 @@
+
+/* 강조색: 하이퍼링크 파란색 */
+:root{--lnk:light-dark(#0b57d0,#8ab4f8)}
+strong.hl,.pane strong.hl,.pane blockquote strong.hl,.pane blockquote.plainbq strong.hl{color:var(--lnk)!important}
+
+
+/* 목차: 소목차(A. B. C.) */
+.toc a.sub{display:none;padding:4px 10px 4px 24px;font-size:13px;line-height:1.35;border-left-color:var(--line)}
+.toc a.sub.show{display:block}
+.toc a.sub.cur{color:var(--ink);border-left-color:var(--ink);font-weight:600}
+.mob a.sub{display:none!important}

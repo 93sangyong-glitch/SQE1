@@ -1,0 +1,3 @@
+.pane .sref2{cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:light-dark(#6b645a,#b5ada2);text-decoration-skip-ink:none}
+.sref2-pop{position:absolute;z-index:70;max-width:340px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;font-size:14px;line-height:1.55;display:none}
+.sref2-pop b{display:block;margin-bottom:4px}.sref2-pop .en{color:var(--sub);font-size:12px;display:block;margin-bottom:6px}.sref2-pop a{font-size:12.5px}

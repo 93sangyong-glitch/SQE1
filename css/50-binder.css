@@ -1,0 +1,17 @@
+/* 바인더 디자인: html.binder-off 이면 꺼짐 */
+:root:not(.binder-off) .pane[data-tab] > :is(ul,ol,blockquote,.tbl,table,details){border-color:color-mix(in srgb,var(--sj) 26%,var(--glass-bd,var(--line)))!important;background:color-mix(in srgb,var(--sj) 3.5%,var(--glass,var(--paper)))!important}
+:root:not(.binder-off) .pane[data-tab] :is(h2,h3,h4) .hl3{background:var(--sj)!important;color:#fff!important}
+:root:not(.binder-off) .pane[data-tab] h2{text-decoration-color:color-mix(in srgb,var(--sj) 60%,transparent)}
+:root:not(.binder-off) header button[data-tab][aria-selected="true"]{background:color-mix(in srgb,var(--sj) 14%,var(--paper))!important;color:var(--sj)!important;border-color:color-mix(in srgb,var(--sj) 45%,transparent)!important}
+:root:not(.binder-off) header button[data-tab] > b:first-child,:root:not(.binder-off) header button[data-tab] .n{color:var(--sj)}
+:root:not(.binder-off) .qcv .card[data-tab] .hd .id{background:var(--sj)!important}
+:root:not(.binder-off) .qcv .card[data-tab]{border-color:color-mix(in srgb,var(--sj) 70%,var(--ink))}
+:root:not(.binder-off) .qcv .top .pr i{background:var(--sjc,var(--ink))}
+.bix{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:14;display:none;flex-direction:column;gap:3px}
+@media (min-width:1100px){ :root:not(.binder-off) .bix{display:flex} }
+.bix button{writing-mode:vertical-rl;text-orientation:mixed;border:0;cursor:pointer;padding:10px 5px 10px 4px;min-height:44px;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--sj) 16%,var(--paper));color:color-mix(in srgb,var(--sj) 80%,var(--ink));font:700 11.5px/1 inherit;font-family:inherit;letter-spacing:.04em;box-shadow:1px 1px 0 color-mix(in srgb,var(--sj) 25%,transparent);transition:padding .15s,background .15s;width:26px}
+.bix button:hover{padding-left:8px;width:30px}
+.bix button.on{background:var(--sj);color:#fff;width:34px;padding-left:12px;box-shadow:2px 2px 8px color-mix(in srgb,var(--sj) 35%,transparent)}
+.qcv.on ~ .bix,body:has(.qcv.on) .bix{display:none!important}
+
+.bix{display:none!important}

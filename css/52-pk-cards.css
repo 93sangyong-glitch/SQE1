@@ -1,0 +1,32 @@
+/* 쟁점 카드 */
+.pk-wrap{margin-top:3em}
+.pk-wrap h2 small{display:block;font-size:.55em;letter-spacing:.02em;color:var(--sub,#777);margin-top:6px;font-weight:700}
+.pk-wrap .pk-lead{text-align:center;word-break:keep-all;color:var(--sub,#666);font-size:15px;line-height:1.6;margin:.2em auto 1em;max-width:36em;text-wrap:balance}
+.pk-wrap .pk-lead .kc{display:inline-block;margin-left:.4em;padding:1px 9px;border-radius:99px;background:var(--acc-soft,#f3f3f3);color:var(--acc,#333);font-weight:700;font-size:13px}
+.pk-ctl{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;margin:0 0 1.2em}
+.pk-ctl .grp{display:inline-flex;flex-wrap:wrap;gap:4px}
+.pk-ctl button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;min-height:34px;border-radius:99px;border:1px solid var(--line,#ddd);background:var(--paper,#fff);color:var(--ink,#222);cursor:pointer;white-space:nowrap}
+.pk-ctl button.on{background:var(--acc,#333);border-color:var(--acc,#333);color:#fff}
+.pk-ctl button:focus-visible,.pkc summary:focus-visible{outline:2px solid var(--acc,#333);outline-offset:2px}
+.pk-body .sh{margin:1.4em 0 .5em;font-weight:800;font-size:15px;color:var(--sub,#555);border-bottom:1px solid var(--line,#ddd);padding-bottom:4px}
+.pkc{border:1px solid var(--line,#e3e3e3);border-radius:14px;background:var(--paper,#fff);margin:0 0 8px;overflow:hidden}
+.pkc summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px 11px 12px;cursor:pointer;line-height:1.45}
+.pkc summary::-webkit-details-marker{display:none}
+.pkc .fq{flex:none;min-width:28px;height:28px;border-radius:99px;display:inline-grid;place-items:center;font-weight:800;font-size:13px;background:var(--acc-soft,#f2f2f2);color:var(--acc,#333);font-variant-numeric:tabular-nums}
+.pkc .tt{flex:1;font-weight:700;font-size:15.5px;word-break:keep-all}
+.pkc .kn{flex:none;font:inherit;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line,#ddd);background:transparent;color:var(--sub,#777);cursor:pointer;white-space:nowrap}
+.pkc .kn[aria-pressed="true"]{background:var(--acc-soft,#eee);color:var(--acc,#333);border-color:transparent}
+.pkc.known .tt{color:var(--sub,#888)}
+.pkc[open]{box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.pkc[open] summary{border-bottom:1px dashed var(--line,#ddd)}
+.pkc dl{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px 12px;margin:0;padding:12px 14px 14px;font-size:15px;line-height:1.65;word-break:keep-all}
+.pkc dt{font-weight:800;color:var(--acc,#333);font-size:13px;padding-top:2px}
+.pkc dd{margin:0}
+.pkc dd.lb{color:var(--ess,#2b74a5)}
+.pkc dd.tr,.pkc dd.ex{color:var(--sub,#666)}
+.pk-body .none{text-align:center;color:var(--sub,#777)}
+@media (max-width:600px){.pkc summary{flex-wrap:wrap}.pkc .tt{flex-basis:calc(100% - 40px)}.pkc .kn{margin-left:38px}.pkc dl{grid-template-columns:minmax(0,1fr);gap:2px}.pkc dt{padding-top:8px}}
+
+/* 문제 카드 번역: 화면 언어에 맞춰 영어/한국어 */
+body:not(.kr) .pk-ko{display:none}
+body.kr .pk-en{display:none}

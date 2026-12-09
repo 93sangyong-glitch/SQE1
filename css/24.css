@@ -1,0 +1,20 @@
+
+/* 불릿: 큰 불릿은 ❑, 작은 불릿은 짧은 줄표 */
+.pane ul:not(.opts):not(.board):not(.achs):not(.wl) > li{list-style-type:"❑\00a0\00a0"}
+.pane ul:not(.opts):not(.board):not(.achs):not(.wl) > li::marker{font-size:.82em}
+.pane li ul:not(.opts):not(.board):not(.achs):not(.wl) > li{list-style-type:"–\00a0\00a0"}
+.pane li ul:not(.opts):not(.board):not(.achs):not(.wl) > li::marker{font-size:1em;font-weight:700;color:color-mix(in srgb,var(--ink) 60%,var(--paper))}
+.pane li li ul:not(.opts):not(.board):not(.achs):not(.wl) > li{list-style-type:"·\00a0\00a0"}
+/* 판례ㆍ용어 점선 밑줄(본문 속) */
+.pane .gx{cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--sub) 80%,transparent)}
+/* 큰 목차ㆍ소목차 요지 */
+.pane :is(h2,h3).hsx{cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:color-mix(in srgb,var(--sub) 70%,transparent)}
+.gx-pop{max-width:min(440px,calc(100vw - 24px))!important}
+.gx-pop .gk{font-size:12.5px!important}
+.gx-pop.hs .gk{color:var(--ink)!important;font-size:14px!important;font-weight:800!important;margin-bottom:6px!important}
+/* 조문 번역 */
+.pane .tri{color:var(--sub);font-size:.8em;margin-right:.2em;font-weight:400}.pane .tri::before{content:none}.pane .tri{margin-left:.15em}.pane :is(li,p,.ko,.en)>.tri:first-child::before{content:none}
+
+.sref-pop .sxk{white-space:pre-line;line-height:1.6;margin:0 0 8px}
+.sref-pop .sxl{display:block;font-size:11.5px;font-weight:700;color:var(--sub);margin:8px 0 2px;letter-spacing:.02em}
+.sref-pop .sx{font-size:12.5px;color:var(--sub)}

@@ -1,0 +1,93 @@
+/* 피클 정밀 보정(피클 블루ㆍ피클 핑크에만). 적용팩 가운데 두 테마와 어울리는 것만 골랐다.
+   이 파일 링크 한 줄만 빼면 원래대로 돌아간다. */
+:root[data-design^="pickle"] .pane :is(h2,h3){letter-spacing:-.02em}
+:root[data-design^="pickle"] .tabs button{transition:transform 120ms ease,background 140ms ease}
+:root[data-design^="pickle"] .tabs button:active{transform:scale(.97)}
+:root[data-design^="pickle"] .pane table :is(th,td){border-bottom:.5px solid color-mix(in srgb,var(--line,#999) 70%,transparent)}
+:root[data-design^="pickle"] .pane table :is(td,th):last-child,
+:root[data-design^="pickle"] .pane table.numtbl td:nth-child(2){font-variant-numeric:tabular-nums lining-nums}
+@media (max-width:1023px){ :root[data-design^="pickle"] .mob a{min-height:40px;display:inline-flex;align-items:center} }
+@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important} }
+:root[data-design^="pickle"] .toc a.sub{margin-left:16px;padding:4px 9px 4px 10px;font-size:13px;line-height:1.35}
+/* 2026-12-09: 넓은 화면에서 오른쪽 버튼 줄을 왼쪽 목차 아래로, 손글씨 여백 넓힘 */
+@media (min-width:1180px){
+  .wrap{max-width:1360px!important;padding-left:24px!important;padding-right:24px!important;column-gap:28px!important}
+  .pane{padding-right:clamp(260px,calc(100vw - 900px),370px)!important}
+  .fab{left:calc(max(0px,(100vw - 1360px) / 2) + 24px)!important;right:auto!important;bottom:20px!important;width:220px!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;box-sizing:border-box}
+  .fab>*{flex:0 0 calc((100% - 12px) / 3)!important;min-width:0!important}
+  .toc{max-height:calc(100vh - 300px)!important}
+}
+.pane .mn{font-weight:var(--hww,400)!important}
+@media (min-width:1180px){
+  .fab>*{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip;padding-left:4px!important;padding-right:4px!important;font-size:13px!important}
+  body.editing .fab{bottom:150px!important}
+  body.editing .toc{max-height:calc(100vh - 430px)!important}
+}
+
+/* 2026-12-09: 본문 칸 넓힘(목차 190px, 바깥 여백 16px) */
+@media (min-width:1180px){
+  .wrap{max-width:1500px!important;padding-left:16px!important;padding-right:16px!important;column-gap:20px!important;grid-template-columns:190px minmax(0,1fr)!important}
+  .pane{padding-right:clamp(240px,calc(100vw - 900px),370px)!important}
+  .fab{left:calc(max(0px,(100vw - 1500px) / 2) + 16px)!important;width:190px!important}
+}
+/* 2026-12-09: 편집 도구줄 단추를 한 모양으로, Claude 질문창은 도구줄 아래 */
+body .ed-bar button{font-weight:600!important;font-style:normal!important;font-size:13px!important;color:var(--ink,#23221f)!important;height:32px;padding:0 13px!important;display:inline-flex;align-items:center;gap:6px;line-height:1}
+body .ed-bar [data-f="blk"]::before,body .ed-bar [data-f="hl"]::before,body .ed-bar [data-f="kw"]::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ink,#23221f)}
+body .ed-bar [data-f="hl"]::before{background:#0b57d0}
+body .ed-bar [data-f="kw"]::before{background:#c8371e}
+body .ed-bar [data-a="done"]{color:#fff!important}
+body .ed-bar button:disabled{opacity:.45}
+@media (min-width:900px){
+  body.editing .vi-bar{bottom:16px!important;width:min(900px,96vw)!important;box-sizing:border-box}
+  body .ed-bar{bottom:76px!important}
+  body.editing .fab{bottom:240px!important}
+  body.editing .toc{max-height:calc(100vh - 510px)!important}
+}
+:root[data-design] body .ed-bar [data-f="kw"],:root[data-design] body .ed-bar [data-f="hl"]{color:var(--ink,#23221f)!important}
+@media (min-width:1180px){ .fab>* svg{display:none!important} }
+/* 2026-12-09: 줄 위에 뜨는 작은 도구줄은 글자를 드래그했을 때만(커서만 둔 때는 아래 도구줄과 겹쳐서 숨김) */
+body.editing:not(.ed-sel) .ed-mini{display:none!important}
+@media (min-width:1180px){ .fab [data-f="edit"]::before{display:none!important;content:none!important} }
+/* 2026-12-09: 숫자ㆍ기한 모음 표의 같은 부분 이름도 숨기지 않고 검은 글씨로 */
+.pane table.numtbl tr.nm-rep td:first-child,.pane table.numtbl tr.nm-rep td:first-child *{color:var(--ink)!important}
+/* 2026-12-09: 도구줄 아이콘 + Claude 입력창을 도구줄 판 맨 아래 줄로 */
+body .ed-bar svg.eic{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+body .ed-bar [data-a="done"] svg.eic{opacity:1}
+body .ed-bar{flex-wrap:wrap!important}
+body .ed-bar > .vi-bar{position:static!important;transform:none!important;left:auto!important;bottom:auto!important;order:99;flex:0 0 100%!important;width:100%!important;max-width:none!important;box-sizing:border-box;margin:6px 0 0!important;height:40px;padding:0 4px 0 14px!important;gap:8px;border-radius:999px!important;border:1px solid var(--line,#e4e0d8)!important;background:var(--paper,#fff)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body .ed-bar > .vi-bar.armed{border-color:var(--acc,#0b57d0)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,#0b57d0) 14%,transparent)!important}
+body .ed-bar > .vi-bar .vi-ic{display:inline-flex;color:var(--acc,#0b57d0)}
+body .ed-bar > .vi-bar .vi-ic svg.eic{width:16px;height:16px;opacity:1}
+body .ed-bar > .vi-bar input{font-size:13.5px!important;font-weight:500;padding:0!important;height:100%}
+body .ed-bar > .vi-bar input::placeholder{color:color-mix(in srgb,var(--ink,#23221f) 55%,transparent)}
+body .ed-bar > .vi-bar .vi-go{height:32px;border-radius:999px!important;padding:0 14px!important;font-size:13px!important;font-weight:600!important;display:inline-flex;align-items:center;gap:6px;background:var(--acc,#2b2a28)!important;color:#fff!important;border:0!important}
+body.editing.ed-quiet:not(.vi-open) .ed-bar > .vi-bar{display:none!important}
+body .ed-bar button{padding:0 11px!important;gap:5px!important}
+@media (min-width:1180px){ body .ed-bar{width:min(960px,calc(100vw - 240px))!important} }
+/* 과목 제목 아래 영어 이름: 절 제목의 영어 줄과 같은 모양 */
+.pane p.subj .subj-en{display:none}
+body.kr .pane p.subj .subj-en{display:block;margin-top:4px;font-family:"Schibsted Grotesk","Noto Sans KR",system-ui,sans-serif;font-size:max(13px,.42em);font-weight:800;letter-spacing:-.005em;text-transform:uppercase;font-style:normal;color:color-mix(in srgb,var(--ink,#161d29) 55%,transparent);line-height:1.2}
+
+/* 문제은행: 목록 접힘 (2026-12-09) */
+.pane[data-tab="tab15"].qlist-off > :not(:first-child):not(.qlaunch):not(.qpanel){display:none!important}
+.pane[data-tab="tab15"].qlist-off .qpanel .seg,.pane[data-tab="tab15"].qlist-off .qpanel .qreset{display:none!important}
+.qlaunch .qlist-tg[aria-pressed="true"]{background:var(--accent-soft,#e8efff)}
+
+.pane blockquote > ul{grid-column:2;margin:.12em 0 .1em!important;padding-left:1.2em}
+
+/* 2026-12-09: 넓은 화면 목차를 버튼 묶음 바로 위까지, 버튼은 글자에 맞춰 폭을 나눔 */
+@media (min-width:1180px){
+  .toc{max-height:calc(100vh - var(--toct,96px) - var(--fabh,170px) - 44px)!important}
+  body.editing .toc{max-height:calc(100vh - var(--toct,96px) - var(--fabh,170px) - 174px)!important}
+  .fab>*{flex:1 1 auto!important;width:auto!important;max-width:none!important;padding-left:9px!important;padding-right:9px!important;text-overflow:clip}
+}
+/* 2026-12-09 과목 제목: 박스 없이 열린 제목, 아래 줄과 여백 줄임 */
+:root:root[data-design] .pane > p.subj,.pane p.subj{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important;padding:6px 0 0!important;margin:0 0 4px!important}
+.pane p.subj::before,.pane p.subj::after{display:none!important}
+.pane p.subj + h2,.pane p.subj + .kobar + h2{margin-top:22px!important}
+/* 2026-12-09: 휴대폰 접힌 표(.stack)에서 왼쪽 라벨이 칸 밖으로 밀려 잘리던 문제 — 라벨을 내용 위 작은 줄로 */
+.pane table.stack:not(.tltbl) td{padding-inline-start:24px!important}
+.pane table.stack:not(.tltbl) td::before{float:none!important;display:block!important;width:auto!important;margin:0 0 1px!important;font-size:.78em;letter-spacing:.01em;line-height:1.3}
+.pane table.stack:not(.tltbl) tr > td:first-child::before{display:none!important}
+.pane table.stack:not(.tltbl) tr > td:first-child{font-weight:700}
+body.kr .pane .mn-en{display:none!important}

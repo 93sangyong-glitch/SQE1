@@ -1,0 +1,10 @@
+@media (min-width:1100px){ .fab{opacity:1!important;pointer-events:auto!important;transform:none!important} }
+/* #study-fit */
+
+@media (min-width:900px){
+  .tocsheet.study .sh{max-height:calc(100vh - 40px)!important;width:min(820px,92vw)!important;max-width:none!important}
+  .tocsheet.study .list{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+  .tocsheet.study .list > .sshead,.tocsheet.study .list > .quest,.tocsheet.study .list > .fzrow{grid-column:1 / -1}
+}
+
+.pane .mn.wrong{color:#c8435f!important}

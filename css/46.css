@@ -1,0 +1,15 @@
+/* #defbox-fix */
+
+/* 정의 상자: 라벨은 상자 위 작은 제목, 항목 사이 간격은 좁게, 굵은 용어는 파랑(부정어만 빨강) */
+:root:root .pane blockquote:not(.plainbq){display:block!important;padding:12px 0 8px!important}
+:root:root .pane blockquote > p.bqlab{margin:0 0 6px!important;font-size:12px!important;letter-spacing:.06em;color:var(--sub)!important}
+:root:root body.kr .pane blockquote > p.bqlab{font-size:12.5px!important;letter-spacing:.02em}
+:root:root .pane blockquote > ul,:root:root .pane blockquote > ol{margin:.15em 0!important;padding-top:0!important;padding-bottom:0!important}
+:root:root .pane blockquote > ul + ul,:root:root .pane blockquote > ol + ol{margin-top:.35em!important}
+:root:root .pane blockquote > ul > li,:root:root .pane blockquote > ol > li{margin:0!important}
+:root:root .pane blockquote strong:not(.kw):not(.subj):not(.bqlab strong),:root:root body.kr .pane blockquote .ko strong:not(.kw){color:var(--lnk,#0b57d0)!important}
+:root:root .pane blockquote strong.kw,:root:root body.kr .pane blockquote .ko strong.kw{color:#c8371e!important}
+:root:root .pane blockquote .bqlab strong,:root:root body.kr .pane blockquote .bqlab .ko strong,:root:root body.kr .pane blockquote .bqlab strong{color:var(--sub)!important;font-weight:700}
+:root:root .pane blockquote > p.bqlab .ko{font-size:1em!important}
+:root:root .pane blockquote > p.bqlab sup{display:none}
+:root:root .pane blockquote:not(.plainbq){background:color-mix(in srgb,var(--acc) 5%,var(--paper))!important;border:1px solid var(--line)!important;border-left:3px solid var(--acc)!important;border-radius:6px 16px 16px 6px!important;padding:12px 18px 10px!important;margin:1.2em 0 1.4em!important}

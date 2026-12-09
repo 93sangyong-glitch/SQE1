@@ -1,0 +1,9 @@
+/* #clz-fix */
+
+/* 빈칸: 영어 병기는 상자 대신 아예 숨김, 굵은 글씨 안의 병기도 숨김 */
+body.clz .pane:not([data-tab="tab15"]) :is(li,p,td,th) strong:not(.kw):not(.rev):not(.flip strong) + sup.eg{display:none!important}
+body.clz .pane:not([data-tab="tab15"]) :is(li,p,td,th) strong:not(.kw):not(.rev):not(.flip strong) sup.eg{visibility:hidden}
+body.clz .pane .mn{visibility:hidden}
+body.clz .pane:not([data-tab="tab15"]) :is(li,p,td,th) strong.nb.nb.nb.nb{color:inherit!important;background:none!important;cursor:auto}
+body.clz .pane:not([data-tab="tab15"]) :is(li,p,td,th) strong.nb.nb.nb.nb sup.eg{visibility:visible}
+body.clz .pane:not([data-tab="tab15"]) :is(li,p,td,th) strong.nb.nb.nb.nb + sup.eg{display:inline!important;color:inherit!important;background:none!important}

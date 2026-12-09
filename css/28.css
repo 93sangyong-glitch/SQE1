@@ -1,0 +1,4 @@
+
+/* kwko: 한국어 부정어ㆍ한정어도 빨간 글자로 */
+.pane strong span.ng,.sv strong span.ng,.qcv strong span.ng{color:var(--acc)}
+body.clz .pane:not([data-tab="tab15"]) :is(li,p,td,th) strong:not(.kw):not(.rev):not(.flip strong) span.ng{color:transparent!important}

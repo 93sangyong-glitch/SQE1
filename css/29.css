@@ -1,0 +1,8 @@
+
+/* 개관 탭: 맨 오른쪽, 다른 색, 한국어로만 */
+.tabs button[data-tab="tab0"]{margin-left:auto;color:light-dark(#8a5300,#e7a94f);background:light-dark(#f6ead3,#3a2d18);border-color:light-dark(#e2c99a,#6b5226)}
+.tabs button[data-tab="tab0"][aria-selected="true"]{color:light-dark(#7a4700,#f0b860);background:var(--paper);border-color:light-dark(#b88a3e,#a07a3a)}
+body:not(.kr) .pane[data-tab="tab0"] .ko{display:inline!important;color:inherit;font-size:inherit;line-height:inherit;margin:0;font-weight:inherit}
+body:not(.kr) .pane[data-tab="tab0"] :has(> .ko) > .en{display:none}
+.pane[data-tab="tab0"] :is(strong:not(.kw):not(.lng),b.num){color:var(--lnk)!important;font-weight:700}
+.pane[data-tab="tab0"] strong.lng:not(.kw){color:inherit!important;font-weight:700}

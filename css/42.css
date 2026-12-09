@@ -1,0 +1,57 @@
+/* #pickle-buttons */
+
+/* 피클 테마: 버튼 전반을 글래스 필로 */
+:root[data-design^="pickle"] :is(.set-pn .opts,.avpick,.goalset,.confrow,.qcfg .chips,.oneq-nav,.sv) button:not([style*="background"]),
+:root[data-design^="pickle"] :is(.set-pn,.qcfg,.sv,.oneq,.logpn) button:not(.on):not([data-f]):not([style*="background"]){background:var(--glass)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--glass-bd)!important;border-radius:999px!important;color:inherit;box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.8),rgba(255,255,255,.06)),0 2px 8px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.3))}
+:root[data-design^="pickle"] :is(.set-pn .opts,.avpick,.goalset,.confrow,.qcfg .chips,.fab,.bb) button.on:not([style*="background"]),
+:root[data-design^="pickle"] .fab > [data-f="edit"]:not(.on){background:var(--acc-soft)!important;color:var(--acc)!important;border:1.5px solid color-mix(in srgb,var(--acc) 55%,transparent)!important;border-radius:999px!important;font-weight:700;box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.8),rgba(255,255,255,.08)),0 2px 10px color-mix(in srgb,var(--acc) 18%,transparent)}
+
+/* #green-neg */
+
+/* 피클 그린: 부정·경고 강조는 원래 빨간색 */
+:root[data-design="pickle-blue"]{--neg:light-dark(#c8371e,#f0785f)}
+:root[data-design="pickle-blue"] :is(.pane,.sv) strong.kw,:root[data-design="pickle-blue"] :is(.pane,.sv,.qcv) strong span.ng,:root[data-design="pickle-blue"] .pane blockquote strong,:root[data-design="pickle-blue"] body.kr .pane blockquote .ko strong,:root[data-design="pickle-blue"] .sv .row .ng{color:var(--neg)!important}
+
+/* #dot-current */
+
+/* 점선 밑줄은 글자 색을 그대로 따름 */
+:root:root:root .pane :is(strong.gt,.gx,.sref,.sref2,h2.hsx,h3.hsx),:root:root:root .pane strong.gt *,:root:root:root .pane .gx *{text-decoration-color:currentColor!important}
+
+/* #pickle-edbar */
+
+/* 피클 테마: 편집 바도 글래스 */
+:root[data-design^="pickle"] .ed-bar{background:var(--glass)!important;-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--glass-bd);color:var(--ink)!important;box-shadow:0 10px 32px light-dark(rgba(0,0,0,.10),rgba(0,0,0,.45)),inset 0 1px 0 light-dark(rgba(255,255,255,.85),rgba(255,255,255,.06))}
+:root[data-design^="pickle"] .ed-bar .st,:root[data-design^="pickle"] .ed-bar .hint{color:var(--sub)!important;opacity:1}
+:root[data-design^="pickle"] .ed-bar button{background:var(--glass-hi,var(--paper))!important;color:var(--ink);border:1px solid var(--glass-bd)!important;border-radius:999px!important;box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.85),rgba(255,255,255,.06)),0 1px 4px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.3))}
+:root[data-design^="pickle"] .ed-bar .circs{background:var(--acc-soft)!important;border-radius:999px}
+:root[data-design^="pickle"] .ed-bar [data-a="done"]{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important;font-weight:700}
+:root[data-design="pickle-blue"] .ed-bar [data-f="kw"],:root[data-design="pickle-blue"] .ed-bar [data-f*="red"]{color:#c8371e!important}
+
+/* 머리말 글래스모피즘 — 차분하게 */
+:root[data-design^="pickle"] header.top{background:linear-gradient(135deg,light-dark(rgba(255,255,255,.66),rgba(40,46,60,.62)),light-dark(rgba(255,255,255,.34),rgba(40,46,60,.36)))!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06))!important;box-shadow:0 6px 24px light-dark(rgba(30,50,100,.06),rgba(0,0,0,.3))}
+/* 머리말 버튼: 테두리 하나, 그림자 없음 */
+:root[data-design^="pickle"] header .kobtn,:root[data-design^="pickle"] header .seg,:root[data-design^="pickle"] header .xpchip{background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.05))!important;border:1px solid light-dark(rgba(20,40,90,.08),rgba(255,255,255,.1))!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-design^="pickle"] header .kobtn:hover{background:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.1))!important}
+/* 과목 탭: 글자만, 고른 탭만 옅은 파랑 알약 */
+:root[data-design^="pickle"] .tabs button{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;outline:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-design^="pickle"] .tabs button:hover{background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.06))!important}
+:root[data-design^="pickle"] .tabs button[aria-selected="true"],:root[data-design^="pickle"] .tabs button[aria-selected="true"] *{background:light-dark(rgba(11,87,208,.10),rgba(138,180,248,.16))!important;color:var(--acc)!important;border-color:light-dark(rgba(11,87,208,.18),rgba(138,180,248,.25))!important;box-shadow:none!important;text-shadow:none!important;font-weight:800}
+:root[data-design^="pickle"] .tabs button[aria-selected="true"] *{background:none!important;border:0!important}
+:root[data-design^="pickle"] .tabs button:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
+
+/* #hs-label */
+.gx-pop .gxu .gxlb{font-weight:700}
+/* #edbar-3rows */
+
+/* 편집 바 3줄: ① 글자 모양 ② 줄 옮기기 ③ 상태 + 편집 기록·되돌리기·편집 끝 */
+body .ed-bar{flex-wrap:wrap!important;justify-content:center!important;row-gap:6px!important;overflow:visible!important;width:min(900px,96vw)!important;box-sizing:border-box}
+body .ed-bar .fmt{flex:1 1 100%!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;row-gap:6px;gap:5px;overflow:visible!important}
+body .ed-bar .fmt .fbr{flex-basis:100%;height:0}
+body .ed-bar .hint{display:none!important}
+body .ed-bar .st{flex:0 1 auto!important;max-width:22em!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;order:5}
+body .ed-bar > button{order:6}
+@media (max-width:700px){ body .ed-bar{width:auto!important} }
+
+:root[data-design^="pickle"] .set-pn .opts button.on[style*="background"]{outline:2.5px solid var(--acc);outline-offset:2px}
+
+:root[data-design^="pickle"] .set-pn{background:color-mix(in srgb,var(--paper) 94%,transparent)!important;-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}

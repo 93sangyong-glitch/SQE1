@@ -1,0 +1,14 @@
+/* #edbar-kbd */
+
+/* 모바일 키보드가 올라오면 편집 바ㆍ고치기 칸을 키보드 바로 위로 */
+body.kbd .ed-bar{flex-wrap:nowrap!important;overflow-x:auto!important;justify-content:flex-start!important;border-radius:14px!important;padding:5px 6px!important;width:auto!important;left:4px!important;right:4px!important;transform:none!important;max-width:none!important}
+body.kbd .ed-bar::-webkit-scrollbar{display:none}
+body.kbd .ed-bar .fmt{flex:none!important;flex-wrap:nowrap!important}
+body.kbd .ed-bar .fmt .fbr,body.kbd .ed-bar .st{display:none!important}
+body.kbd .ed-bar button{flex:none!important}
+body.kbd.kbd-vi .ed-bar{display:none!important}
+/* 2026-12-09: 고치기 칸(.vi-bar)이 편집 바 안으로 옮겨진 뒤, 칸을 누르면 바째 숨어 입력이 안 되던 문제 */
+body.kbd.kbd-vi .ed-bar{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.kbd.kbd-vi .ed-bar > :not(.vi-bar){display:none!important}
+body.kbd.kbd-vi .ed-bar > .vi-bar{margin:0!important}
+body.kbd:not(.kbd-vi) .ed-bar{flex-wrap:wrap!important}

@@ -1,0 +1,11 @@
+
+/* 줄 체크: 큰 불릿을 눌러도 하위 불릿은 따로 — 색·깜빡임이 하위 목록으로 번지지 않게 */
+.pane li.lc :is(ul,ol) > li:not(.lc){color:var(--ink)}
+.pane li.lc :is(ul,ol) > li:not(.lc)::marker{color:inherit}
+.pane li.lc-flash{animation:none!important}
+.pane li.lc-flash > :not(ul):not(ol){animation:lcf .5s ease-out;border-radius:3px}
+
+
+/* 소목차 글자(A. B. C.)도 먹색 원 배지로 */
+.pane h3 .hl3d{display:none}
+.pane h3 .hl3{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;padding:0 .3em;border-radius:99px;background:var(--ink);color:var(--paper);font-size:.78em;font-weight:800;vertical-align:.1em;margin-right:.45em;letter-spacing:0}

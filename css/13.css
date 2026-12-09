@@ -1,0 +1,12 @@
+
+/* 한글 줄바꿈: 본문은 단어 중간에서도 끊기게, 제목은 단어 단위 유지 */
+body{word-break:normal}
+.pane h2,.pane h3,.pane h4,.tabs,.toc,.tools,.seg{word-break:keep-all}
+/* 양쪽맞춤: 본문 문단ㆍ목록만(표ㆍ제목 제외) */
+.pane p,.pane li{text-align:justify;text-justify:auto}
+.pane td p,.pane td li,.pane th p,.pane .tl p,.pane .tl li,.pane summary,.pane p.bqlab{text-align:start}
+/* 글씨 크기 */
+.pane{zoom:var(--fz,1)}
+.pane .eg{white-space:normal!important}
+.fzsw button{min-width:34px}.fzsw button:disabled{opacity:.35;cursor:default}
+.fzsw .fzv{font-weight:400;font-variant-numeric:tabular-nums;min-width:50px}

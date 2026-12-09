@@ -1,0 +1,3 @@
+(function(){var RX=/\s*·\s*(FLK\d(·FLK\d)?(\s*(세션|session)\s*\d)?(\s*공통)?|\d{4}년 \d+월 기준)\s*$/i;
+function m(){document.querySelectorAll('.pane:not([data-tab="tab15"])').forEach(function(p){var f=p.querySelector(':scope > p'); if(f&&f.querySelector('em')&&f.textContent.length<70&&/·/.test(f.textContent)){ f.classList.add('subj'); f.querySelectorAll('em').forEach(function(e){ var w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT,null),n; while((n=w.nextNode())){ if(RX.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(RX,''); } }); }});}
+m(); setTimeout(m,1500); setTimeout(m,4000); new MutationObserver(function(){setTimeout(m,60)}).observe(document.body,{attributes:true,attributeFilter:['class']});})();

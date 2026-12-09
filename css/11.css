@@ -1,0 +1,14 @@
+
+mark.uhl{color:inherit;border-radius:2px;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
+mark.uhl.c1{background:light-dark(#ffe46b,#7a6510)}
+mark.uhl.c2{background:light-dark(#ffc2d6,#7a2e48)}
+mark.uhl.c3{background:light-dark(#bfeaa8,#2f5a1e)}
+.selpop{position:fixed;z-index:70;display:none;align-items:center;gap:2px;background:var(--ink);color:var(--paper);border-radius:12px;padding:4px;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.selpop.on{display:flex}
+.selpop.dock{left:50%!important;top:auto!important;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));padding:6px 8px;border-radius:16px}.selpop.dock button{min-height:36px}
+body:not(.is-owner) .selpop [data-a="sug"],body:not(.is-owner) .fab [data-f="sug"]{display:none!important}
+.selpop button{border:0;background:none;color:var(--paper);font:600 13.5px/1 inherit;font-family:inherit;padding:9px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.selpop button:hover{background:color-mix(in srgb,var(--paper) 14%,transparent)}
+.selpop .dot{width:22px;height:22px;padding:0;margin:0 3px;border-radius:50%;border:2px solid color-mix(in srgb,var(--paper) 50%,transparent)}
+.selpop .dot.c1{background:#ffe46b}.selpop .dot.c2{background:#ffc2d6}.selpop .dot.c3{background:#bfeaa8}
+.selpop .sep{width:1px;height:20px;background:color-mix(in srgb,var(--paper) 25%,transparent);margin:0 3px}

@@ -1,0 +1,21 @@
+/* 숫자ㆍ기한 모음 표: '부분' 칸이 글자 단위로 끊기지 않게, 같은 부분은 한 번만 */
+@media (min-width:701px){
+  .pane table.numtbl th:first-child,.pane table.numtbl td:first-child{width:9.5em;min-width:8em;word-break:keep-all;overflow-wrap:normal;white-space:normal;line-height:1.35;font-weight:700}
+  .pane table.numtbl th:nth-child(2),.pane table.numtbl td:nth-child(2){width:8em;word-break:keep-all}
+  .pane table.numtbl tr.nm-rep td:first-child{color:transparent}
+  .pane table.numtbl tr.nm-first td{border-top:2px solid color-mix(in srgb,var(--ink,#222) 22%,transparent)}
+}
+/* 오른쪽 버튼 줄: 글자가 커져도 '편집'ㆍ'EN KR'이 두 줄로 쪼개지지 않게 */
+.fab{width:max-content;max-width:none}
+.fab > button,.fab > *{white-space:nowrap;word-break:keep-all}
+.fab > button{width:100%;justify-content:center}
+/* 문제 넘기기 줄의 '이전' 등 버튼: 유리 효과 없이 단정한 흰 버튼 */
+:root:root:root[data-design^="pickle"] .oneq-nav{background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--line)!important;box-shadow:0 4px 14px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.35))!important}
+:root:root:root[data-design^="pickle"] .oneq-nav button:not(.go):not(.on):not(.rnd){background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important}
+:root:root:root[data-design^="pickle"] .qcv .nav button.ghost{background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1.5px solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important}
+/* 피클 모드: 정의 상자(blockquote)도 다른 본문 카드와 같은 둥근 유리 카드로, 불릿 들여쓰기도 맞춤 */
+:root:root:root[data-design^="pickle"] .pane > blockquote:not(.plainbq){border-radius:20px!important;border:1px solid var(--gl-bd,var(--glass-bd))!important;padding:14px 20px 14px 20px!important;margin:0 0 16px!important;display:block!important}
+:root:root:root[data-design^="pickle"] .pane > blockquote:not(.plainbq) > :is(ul,ol){padding-left:20px!important;margin:.2em 0!important;background:none!important;border:0!important;box-shadow:none!important}
+:root:root:root[data-design^="pickle"] .pane > blockquote:not(.plainbq) > p.bqlab{margin:0 0 4px!important}
+/* 편집 도구는 편집 모드에서만 */
+body:not(.editing) :is(.ed-mini,.en-peek,.vi-bar,.vi-card,.pend-list){display:none!important}

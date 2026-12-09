@@ -1,0 +1,16 @@
+
+/* 풀이 있는 용어: PC에서도 잘 보이게 점선을 진하게 */
+.pane strong.gt,.pane .gx{text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-thickness:2px!important;text-underline-offset:4px!important;text-decoration-color:light-dark(#6b645a,#b5ada2)!important;text-decoration-skip-ink:none}
+.pane strong.gt:hover,.pane .gx:hover{text-decoration-style:solid!important;text-decoration-color:var(--lnk,#0b57d0)!important}
+
+
+/* 덜 중요한 키워드(.dm)도 굵게만 — 색은 본문 그대로 */
+.pane span.dm{font-weight:700!important;color:inherit!important}
+/* 시험 팁: 본문보다 가볍게 */
+.pane li.tip{list-style-type:"✎\00a0\00a0"!important;color:color-mix(in srgb,var(--ink) 62%,var(--paper));font-size:.92em}
+.pane li.tip::marker{color:color-mix(in srgb,var(--ink) 45%,var(--paper))}
+.pane li.tip strong,.pane li.tip span.dm{color:inherit!important;font-weight:600!important}
+.pane li.tip::before{content:"시험 팁";display:inline-block;font-size:.72em;font-weight:700;letter-spacing:.02em;padding:0 .45em;margin-right:.45em;border-radius:99px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);color:color-mix(in srgb,var(--ink) 55%,var(--paper));vertical-align:.12em;line-height:1.5}
+body:not(.kr) .pane li.tip::before{content:"Exam tip"}
+.pane .tipin{color:color-mix(in srgb,var(--ink) 58%,var(--paper));font-size:.9em;font-style:italic}
+.pane .tipin::before{content:"✎ ";font-style:normal}

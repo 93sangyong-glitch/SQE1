@@ -1,0 +1,11 @@
+
+/* 큰 목차ㆍ소목차 가운데 정렬 */
+.pane h2,.pane h3{text-align:center}
+/* 조문 인용: 점선 밑줄, 누르면 조문 */
+.pane .sref{cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--sub) 80%,transparent)}
+.sref-pop{max-width:min(460px,calc(100vw - 24px))!important;max-height:62vh;overflow:auto;font-size:13.5px!important;word-break:normal!important}
+.sref-pop .sh{display:block;font-weight:800;font-size:14px;margin:0 0 1px}
+.sref-pop .sk{display:block;font-size:12.5px;color:var(--sub);margin-bottom:6px}
+.sref-pop .sx{white-space:pre-line;line-height:1.55;margin:0 0 6px}
+.sref-pop .su{font-size:12px}
+.sref-pop .sec+.sec{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}

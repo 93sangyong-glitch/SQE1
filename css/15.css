@@ -1,0 +1,7 @@
+
+/* 학습용 배경: 흰 종이 대신 눈부심이 덜한 따뜻한 미색, 글자는 순검정 대신 짙은 먹색 */
+:root{--bg:light-dark(#e8e3d9,#171513);--paper:light-dark(#fbf8f1,#211e1b);--quote:light-dark(#f3eee3,#2a2622);--ink:light-dark(#1f1c18,#e6e1d9);--line:light-dark(#d6cfc2,#3a352f)}
+
+
+/* 긴 구절은 강조 해제 — 짧은 핵심어만 파란색 */
+.pane strong.hl.lng,.pane blockquote strong.hl.lng,.pane blockquote.plainbq strong.hl.lng{color:inherit!important;font-weight:700!important}

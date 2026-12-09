@@ -1,0 +1,15 @@
+.dlab{position:fixed;right:16px;bottom:16px;z-index:90;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}
+.dlab[hidden]{display:none}
+.dlab .box{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.22);font-size:13.5px}
+:root[data-design^="pickle"] .dlab .box{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border-color:var(--glass-bd)}
+.dlab .hd{display:flex;align-items:center;gap:10px}.dlab .hd b{flex:1;font-size:15px}
+.dlab .x{border:0;background:none;color:var(--sub);cursor:pointer;font:inherit}
+.dlab .note{color:var(--sub);font-size:12px;margin:6px 0 10px}
+.dlab .rw{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:8px;margin:4px 0}
+.dlab .rw input{width:100%;accent-color:var(--acc)}.dlab .rw em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--sub);text-align:right;font-size:12px}
+.dlab .pr{display:flex;gap:6px;margin-top:10px}.dlab .nm{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;background:var(--paper);color:var(--ink)}
+.dlab button.save,.dlab button.rs,.dlab button.cp,.dlab .chip button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer;font:600 12.5px/1 inherit;font-family:inherit}
+.dlab button.save,.dlab button.cp{background:var(--acc);color:#fff;border-color:var(--acc)}
+.dlab .ps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.dlab .chip{display:inline-flex}.dlab .chip .ld{border-radius:999px 0 0 999px}.dlab .chip .del{border-radius:0 999px 999px 0;border-left:0;color:var(--sub)}
+.dlab .cp{width:100%;margin-top:4px}

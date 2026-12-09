@@ -1,0 +1,34 @@
+@font-face{font-family:'GyuriDiary';src:url('../fonts/gyuri.woff2') format('woff2');font-display:swap}@font-face{font-family:'HwDdaddeus';src:url('../fonts/ddaddeus.woff2') format('woff2');font-display:swap}@font-face{font-family:'HwDasisijak';src:url('../fonts/dasisijak.woff2') format('woff2');font-display:swap}@font-face{font-family:'HwSaranghae';src:url('../fonts/saranghae.woff2') format('woff2');font-display:swap}@font-face{font-family:'HwOenson';src:url('../fonts/oenson.woff2') format('woff2');font-display:swap}@font-face{font-family:'KoPubDotum';src:url('../fonts/kopub-medium.woff2') format('woff2');font-weight:100 500;font-display:swap}@font-face{font-family:'KoPubDotum';src:url('../fonts/kopub-bold.woff2') format('woff2');font-weight:600 900;font-display:swap}
+/* #mn-css */
+
+/* 연필 낙서 — 인쇄된 본문은 그대로 두고, 비어 있는 여백에만 끼적인다 */
+.pane .mn{font-family:var(--hwf,'GyuriDiary'),'GyuriDiary',cursive;font-weight:400;color:var(--hwc,#4f68b4);font-size:calc(1.275em * var(--hws,1));line-height:1.02;letter-spacing:0;text-align:left;font-style:normal;text-indent:0}
+.pane .mn strong,.pane .mn b{font-weight:400;color:inherit}
+.pane .mn sup{display:none}
+.pane li:has(.mn),.pane p:has(.mn){position:relative}
+.pane .mn{position:absolute;top:0;right:0;width:160px;transform:rotate(-1.5deg);transform-origin:left top;z-index:1;pointer-events:none}
+/* 여백 손글씨 안의 점선 밑줄(판례ㆍ용어ㆍ조문)은 눌러서 풀이가 열리게 */
+.pane .mn :is(.gx,.gt,.sref,a){pointer-events:auto;cursor:help;position:relative;z-index:2}
+.pane .mn::before{content:"";position:absolute;left:-30px;top:.35em;width:28px;height:20px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 30'%3E%3Cpath d='M38 6 C 30 10, 16 16, 3 25' fill='none' stroke='%237d93cf' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M4 18 L2.5 25.5 L10 26' fill='none' stroke='%237d93cf' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+@media (min-width:1180px){ .pane:has(.mn){--mg:245px;max-width:1160px;padding-right:var(--mg)} }
+@media (min-width:740px) and (max-width:1179px){ .pane:has(.mn){--mg:clamp(200px,25vw,240px);padding-right:var(--mg)} }
+/* 메모 여백: 공책처럼 세로 두 줄로 본문과 갈라 두고, 살짝 다른 종이 색 */
+@media (min-width:740px){
+  .pane.pane:has(.mn){background-image:
+    linear-gradient(to left, transparent calc(var(--mg) - 30px), color-mix(in srgb,#d9828f 55%,transparent) calc(var(--mg) - 30px), color-mix(in srgb,#d9828f 55%,transparent) calc(var(--mg) - 29px), transparent calc(var(--mg) - 29px), transparent calc(var(--mg) - 26px), color-mix(in srgb,#d9828f 40%,transparent) calc(var(--mg) - 26px), color-mix(in srgb,#d9828f 40%,transparent) calc(var(--mg) - 25px), transparent calc(var(--mg) - 25px)),
+    linear-gradient(to left, color-mix(in srgb,#c9b98f 9%,transparent) calc(var(--mg) - 30px), transparent calc(var(--mg) - 30px));
+    background-repeat:no-repeat;background-size:100% 100%}
+}
+.pane strong.mn-c{position:relative}
+.pane strong.mn-c::after{content:none;position:absolute;left:-7px;right:-7px;top:-4px;bottom:-5px;border:1.5px solid rgba(236,128,158,.8);border-radius:52% 48% 50% 50%/58% 52% 48% 44%;transform:rotate(-2.5deg);pointer-events:none}
+.pane .mn .mk{color:#e0809b}
+.pane li.ln-gone{display:none!important}
+.pane .mn.mn-up::before{transform:scaleY(-1);top:-.2em}
+.pane .mn.mn-tip{width:auto!important;font-size:0;pointer-events:auto;cursor:pointer;transform:none}
+.pane .mn.mn-tip::before{content:"✎";position:static;background:none;width:auto;height:auto;font-size:15px;color:#7d93cf;font-family:system-ui}
+.pane .mn.mn-tip.mn-open{font-size:1.12em;width:200px!important;background:var(--paper,#fbf8f1);box-shadow:0 2px 10px rgba(0,0,0,.12);padding:6px 9px;border-radius:4px;z-index:5}
+.pane .mn.mn-tip.mn-open::before{content:none}
+.pane .mn.mn-inl{position:static!important;display:block;width:auto!important;transform:none!important;margin:3px 0 2px;font-size:calc(1.02em * var(--hws,1));line-height:1.15;pointer-events:auto}
+.pane .mn.mn-inl::before{content:none!important}
+.pane td .mn,.pane th .mn{position:static!important;display:block;width:auto!important;transform:none!important;margin:2px 0 0;font-size:1.05em}
+.pane td .mn::before,.pane th .mn::before{content:none!important}

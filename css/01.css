@@ -1,0 +1,19 @@
+
+/* VOICE: 조용한 공부 노트 — 길게 읽어도 편한 문서
+   IDEA: 설계사무소의 괘선 노트. 표가 주인공, 영어 원문은 인용 카드
+   PICTURE: 영어 원문 카드 안에서 연결 장치가 붉은색으로 튀어나옴
+   COLOUR/TYPE: 석회색 바탕, 검정 글자, 벽돌색 강조 / Schibsted Grotesk + Noto Sans KR
+   LAYOUT: 상단 탭 2개, 왼쪽 목차(넓은 화면), 본문 760px */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--paper:light-dark(#fff,#211e1b);--ink:light-dark(#151311,#ece8e2);--sub:light-dark(#5e5850,#a8a197);--line:light-dark(#cfc9c0,#3a352f);--acc:light-dark(#c8371e,#f0785f);--quote:light-dark(#f6f3ee,#2a2622);--ess:light-dark(#1d5f8a,#6fb3e0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Schibsted Grotesk","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.selpop [data-a="ask"]:not([style*="none"]) ~ [data-a="share"]:not(.sub){display:none}
+@media (min-width:900px){header .langsw{display:none!important}}
+.fab [data-f="lang"] b{color:var(--acc,var(--lnk));font-weight:800}.fab [data-f="lang"] span{opacity:.45;font-weight:500}
+.gxu{margin:6px 0 0;padding-left:1.2em}.gxu li{list-style:"– ";margin:2px 0}
+.pane .gtc{cursor:help}
+.pane strong.blk,.pane strong.blk *,.pane .hl strong.blk,.pane .kw strong.blk{color:var(--ink)!important}
+.pane li.ed-moved{outline:1.5px dashed var(--acc,#0b57d0);outline-offset:3px;border-radius:6px}

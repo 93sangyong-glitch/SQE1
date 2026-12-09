@@ -1,0 +1,7 @@
+
+/* 나열 쪼개기: 한 줄 안의 ① ② ③ / (i) (ii) 항목을 줄마다 나눠 보이게 */
+.pane .ei{display:block;padding-left:1.5em;text-indent:-1.5em;margin:.18em 0 0}
+.pane .ei:first-of-type{margin-top:.3em}
+.pane .ei > .ein{display:inline-block;min-width:1.5em;text-indent:0;font-weight:800;color:var(--ink);margin-right:.25em}
+.pane .ei > .cl:first-child{margin-right:.2em}
+.pane p.vsum{margin:.6em 0 .9em}

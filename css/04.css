@@ -1,0 +1,14 @@
+@media(max-width:700px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs button{flex:none;padding:10px 12px}}.pane details{margin:.6em 0 1.6em;border-left:3px solid var(--acc);padding:2px 0 2px 14px}.pane summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:32px}
+
+.ko{display:block;color:var(--ess);font-size:.93em;line-height:1.6;margin-top:3px;font-weight:400}
+.ko strong{color:inherit;font-weight:700}
+.pane h2 .ko{font-size:.55em;line-height:1.4;margin-top:6px}
+.pane h3 .ko,.pane h4 .ko{font-size:.8em}
+th .ko{font-weight:400}
+.ko-off .ko{display:none}
+.kobar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 1em}
+.kobtn{font:600 13px/1 inherit;font-family:inherit;border:1px solid var(--ess);color:var(--ess);background:var(--paper);border-radius:99px;padding:8px 14px;min-height:36px;cursor:pointer}
+.kobtn.sub{border-color:var(--line);color:var(--sub)}
+.kobtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.kost{font-size:13px;color:var(--sub)}
+.top .kobtn{margin-left:10px;vertical-align:middle;font-size:12px;padding:6px 12px;min-height:30px}

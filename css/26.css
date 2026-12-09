@@ -1,0 +1,22 @@
+
+/* fix3: 휴대폰 버튼 정리 — 아래 바 하나로 모으고 옆 버튼은 ↑만 */
+@media(max-width:700px){
+  .fab button:not([data-f="top"]){display:none!important}
+  .bb button.bbq{display:none}
+  .bb button.on{color:var(--paper);background:var(--ink);border-radius:12px;margin:2px}
+  .bb button .gl{display:block;width:20px;height:20px;font:800 15px/20px inherit;font-family:inherit;text-align:center}
+}
+.tocsheet .srow.srq span::before{content:""}
+/* 머리가 숨으면 문제 점수판도 맨 위로 붙게 */
+@media(min-width:701px){.qpanel{transition:top .2s}body.hidehead .qpanel{top:12px}}
+/* 연습문제 탭: 과목 탭과 다른 색 */
+.tabs button[data-tab="tab15"]{color:light-dark(#1d5c84,#93c6ec);background:light-dark(#e2edf5,#1c2d3a);border-color:light-dark(#b9d2e4,#36556c)}
+.tabs button[data-tab="tab15"][aria-selected="true"]{color:light-dark(#174d70,#a9d3f3);background:var(--paper);border-color:light-dark(#4f83a8,#5a87a8)}
+/* 개관 탭 연표 표 */
+.pane table.tltbl td:first-child{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+:is(.stack.tltbl,.stack .tltbl) tr{grid-template-columns:5.4em 1fr;column-gap:12px;row-gap:2px}
+:is(.stack.tltbl,.stack .tltbl) td{padding-inline-start:0}
+:is(.stack.tltbl,.stack .tltbl) td::before{content:none}
+:is(.stack.tltbl,.stack .tltbl) td:nth-child(1){grid-column:1;grid-row:1/span 2}
+:is(.stack.tltbl,.stack .tltbl) td:nth-child(2){grid-column:2;grid-row:1}
+:is(.stack.tltbl,.stack .tltbl) td:nth-child(3){grid-column:2;grid-row:2;color:var(--sub)}

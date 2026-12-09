@@ -1,0 +1,9 @@
+
+/* fix2: 큰 불릿만 체크되게 — 하위 불릿은 따로 */
+.pane li.lc li:not(.lc){color:var(--ink)}
+.pane li.lc li:not(.lc)::marker{color:inherit}
+/* 영어 본문 하이픈: 좁은 화면 양쪽맞춤의 큰 빈칸 줄이기 */
+body:not(.kr) .pane p,body:not(.kr) .pane li{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3}
+/* 빈칸: 가린 한국어 용어 뒤 영어 첨자도 같이 가림 */
+body.clz .pane:not([data-tab="tab15"]) :is(li,p,td,th) strong:not(.kw):not(.rev):not(.flip strong) + sup.eg.egz{color:transparent!important;background:var(--line);border-radius:4px;cursor:pointer}
+body.clz .pane:not([data-tab="tab15"]) sup.eg.egz{cursor:pointer}

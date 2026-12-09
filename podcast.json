@@ -1,0 +1,82 @@
+{
+"tab6-p1": {
+"title_ko": "I. 과실 — 두더지와 수달의 불법행위 수다",
+"title_en": "I. Negligence — Mole and Otter talk tort",
+"ko": [
+["M","안녕하세요, 두더지입니다. 오늘은 영국 불법행위법의 출발점, 과실을 같이 정리해 볼게요. 수달 선생님, 한국 변호사 입장에서 제일 먼저 뭘 알아야 할까요?"],
+["O","과실 청구에는 요건이 네 개예요. 주의의무, 의무 위반, 인과관계, 그리고 너무 멀지 않은 손해. 이 네 단어를 순서대로 떠올리면 문제 대부분이 풀려요."],
+["M","한국은 민법 제750조 하나로 끝나잖아요. 고의나 과실로 위법하게 손해를 주면 배상한다. 영국은 왜 주의의무부터 따지죠?"],
+["O","영국에는 일반 조항이 없어요. 대신 판례가 관계 유형별로 주의의무를 쌓아 왔죠. 그래서 첫 질문이 늘 같아요. 이 원고와 피고 사이에 주의의무가 있나?"],
+["M","그럼 그걸 어떻게 판단하죠?"],
+["O","먼저 확립된 유형인지 봐요. 운전자와 다른 도로 이용자, 의사와 환자, 고용주와 직원, 제조자와 소비자. 여기에 해당하면 Robinson 판결대로 선례를 그대로 적용하고 끝이에요. Caparo 세 단계를 다시 돌릴 필요가 없어요."],
+["M","확립된 유형이 아니면요?"],
+["O","그때 Caparo로 가요. 손해의 예견 가능성, 관계의 근접성, 그리고 의무를 지우는 게 공정하고 정당하고 합리적인지. 다만 법원은 기존 판례와 비교하면서 조금씩 넓혀요. 이걸 점진적 접근이라고 해요."],
+["M","시험에서 자주 나오는 함정이 있나요?"],
+["O","부작위요. 원칙적으로 남을 구조하거나 제3자의 범죄를 막을 의무는 없어요. Michael 판결에서 경찰이 신고를 늦게 처리했는데도 책임이 없었죠. 다만 책임을 맡았거나, 제3자를 통제하거나, 피고가 위험을 만들었거나, 특별한 관계가 있으면 예외예요."],
+["M","의무가 있으면 다음은 위반이죠. 기준은요?"],
+["O","합리적인 사람이에요. 초보 운전자도 숙련 운전자 기준으로 판단해요. Nettleship 판결이죠. 전문가는 Bolam 기준, 책임 있는 전문가 집단이 인정하는 관행이면 과실이 아니에요. 다만 Bolitho 판결대로 그 의견이 논리적으로 타당해야 해요."],
+["M","인과관계는 한국의 상당인과관계랑 비슷한가요?"],
+["O","사실적 인과관계는 '그것이 없었다면' 테스트예요. 원고는 51퍼센트 이상으로 증명해야 해서, 기회 상실은 의료 과실에서 배상되지 않아요. Gregg v Scott죠. 그다음 손해가 너무 멀지 않아야 하는데, 손해의 종류만 예견 가능하면 돼요."],
+["M","마지막으로 한 줄 정리 부탁해요."],
+["O","의무, 위반, 인과, 원격성. 의무는 확립된 유형부터, 위반은 합리적인 사람, 인과는 그것이 없었다면, 원격성은 종류만 예견. 이 네 줄이면 과실 문제는 겁낼 게 없어요."],
+["M","오늘도 고마워요, 수달 선생님. 다음 편은 항변으로 돌아올게요."]
+],
+"en": [
+["M","Hi, I'm Mole. Today we're covering the starting point of English tort law: negligence. Otter, what should a Korean lawyer grasp first?"],
+["O","Four elements. Duty of care, breach, causation, and damage that is not too remote. Run through those four words in order and most questions fall apart."],
+["M","In Korea, one general clause, Civil Act article 750, does the job. Why does English law start with duty?"],
+["O","There's no general clause. The courts have built up duties relationship by relationship. So the first question is always the same: does this defendant owe this claimant a duty?"],
+["M","How do we decide that?"],
+["O","Start with established categories. Road user to road user, doctor to patient, employer to employee, manufacturer to consumer. If the case fits one, Robinson tells us to apply the precedent and move on. No need to rerun Caparo."],
+["M","And if it's a novel situation?"],
+["O","Then Caparo: foreseeability of damage, proximity of relationship, and whether imposing a duty is fair, just and reasonable. Courts develop the law incrementally, by analogy with existing cases."],
+["M","Any classic exam traps?"],
+["O","Omissions. Generally there's no duty to rescue or to stop third parties causing harm. In Michael, the police handled an emergency call too slowly and still owed no duty. Exceptions: assumption of responsibility, control over the third party, the defendant creating the danger, or a special relationship."],
+["M","Once there's a duty, we move to breach. What's the standard?"],
+["O","The reasonable person. A learner driver is judged as a competent driver, that's Nettleship. Professionals get Bolam: no breach if a responsible body of opinion supports the practice, but under Bolitho that opinion must withstand logical analysis."],
+["M","Causation. Is it like Korea's adequate causation?"],
+["O","Factual causation is the but-for test, on the balance of probabilities. So loss of a chance isn't recoverable in clinical negligence, that's Gregg v Scott. Then remoteness: only the type of damage needs to be foreseeable."],
+["M","Wrap it up in one line?"],
+["O","Duty, breach, causation, remoteness. Duty from established categories, breach by the reasonable person, causation by but-for, remoteness by type. Four lines, and negligence holds no fear."],
+["M","Thanks, Otter. Next time, defences."]
+]
+},
+"tab6-p2": {
+"title_ko": "II. 항변 — 동의, 기여과실, 그리고 불법",
+"title_en": "II. Defences — consent, contributory negligence, illegality",
+"ko": [
+["M","두더지입니다. 오늘은 과실 청구에 대한 항변이에요. 수달 선생님, 항변은 몇 개나 외우면 돼요?"],
+["O","핵심은 세 개예요. 위험 인수 동의, 기여과실, 그리고 불법. 나머지는 시효나 긴급피난 정도예요."],
+["M","위험 인수 동의부터 볼게요. 요건이 뭐죠?"],
+["O","원고가 위험의 성격과 범위를 충분히 알았어야 하고, 그 위험을 받아들이기로 자발적으로 동의했어야 해요. 술 취한 조종사인 줄 알면서 비행기에 탄 승객이 대표 예시예요. Morris v Murray죠."],
+["M","완전한 항변이니까 인정되면 원고가 하나도 못 받겠네요."],
+["O","맞아요. 그래서 법원이 잘 인정하지 않아요. 근로자나 구조자에게는 거의 안 되고, 자동차 동승자에게는 아예 쓸 수 없어요. 도로교통법 제149조 때문이에요."],
+["M","그럼 음주운전 차에 탄 동승자는요?"],
+["O","동의 항변은 안 되지만 기여과실로 배상액이 줄 수 있어요. Owens v Brimmell이죠. 기여과실은 1945년 법에 따라 비율로 깎는 거라 완전한 항변이 아니에요."],
+["M","한국의 과실상계랑 똑같네요."],
+["O","구조가 비슷해요. 안전벨트를 안 맨 경우 Froom v Butcher 기준이 유명해요. 매었으면 손해를 다 막았으면 25퍼센트, 줄일 수 있었으면 15퍼센트 감액이에요. 아동에게는 기여과실을 거의 인정하지 않고, 긴급 상황에서는 기준이 완화돼요."],
+["M","마지막으로 불법 항변은요?"],
+["O","원고 자신의 불법 행위에서 손해가 생겼으면 청구를 막을 수 있어요. 요즘은 Patel v Mirza 방식으로 정책 목적과 비례성을 따져요. 다만 시험에서는 앞의 두 항변이 훨씬 자주 나와요."],
+["M","한 줄 정리요."],
+["O","동의는 알고 자발적으로, 동승자는 안 됨. 기여과실은 비율 감액. 이 두 줄만 확실히 하면 돼요."],
+["M","고마워요. 다음 편은 사용자 책임이에요."]
+],
+"en": [
+["M","Mole here. Today: defences to negligence. Otter, how many do we really need?"],
+["O","Three core ones. Volenti, contributory negligence, and illegality. Limitation and necessity sit on the side."],
+["M","Volenti first. What are the requirements?"],
+["O","The claimant had full knowledge of the nature and extent of the risk, and voluntarily agreed to accept it. Classic example: a passenger who flew with a pilot he knew was drunk. Morris v Murray."],
+["M","It's a complete defence, so the claimant gets nothing."],
+["O","Exactly, which is why courts rarely accept it. It hardly ever works against employees or rescuers, and it can't be used against passengers in motor vehicles at all, because of section 149 of the Road Traffic Act."],
+["M","So what about a passenger in a drunk driver's car?"],
+["O","No volenti, but damages can be cut for contributory negligence. Owens v Brimmell. Under the 1945 Act it's apportionment, not a complete defence."],
+["M","Sounds like Korean comparative fault."],
+["O","Very similar. For seat belts, Froom v Butcher gives the guide: 25 percent if wearing one would have prevented all the damage, 15 percent if it would have reduced it. Children are rarely found contributorily negligent, and the standard is relaxed in emergencies."],
+["M","And illegality?"],
+["O","If the claimant's own unlawful act caused the loss, the claim may fail. Courts now use the Patel v Mirza approach, weighing policy and proportionality. But the first two come up far more often in the exam."],
+["M","One-line summary?"],
+["O","Volenti needs knowledge and free agreement, never for car passengers. Contributory negligence cuts damages by percentage. Nail those two lines."],
+["M","Thanks. Next time, vicarious liability."]
+]
+}
+}

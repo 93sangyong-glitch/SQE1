@@ -1,0 +1,3 @@
+
+/* 문장 주어: 굵게 + 영어 병기, 색은 본문색(파란 핵심어와 구분) */
+.pane .ko > strong.subj{color:inherit!important;font-weight:800}

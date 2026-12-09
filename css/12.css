@@ -1,0 +1,11 @@
+
+/* 소제목(1. 2. 3.) 강조 */
+.pane h4{font-size:clamp(18px,1.9vw,21px)!important;font-weight:800!important;line-height:1.3!important;color:var(--ink)!important;margin:2.3em 0 .5em!important;padding:0!important;border:0!important}
+.pane h4 > .en,.pane h4 > .ko{font-size:inherit!important;font-weight:inherit!important;color:inherit!important;opacity:1!important}
+.pane h4 .hn{color:color-mix(in srgb,var(--sub) 75%,var(--ink))!important;font-weight:inherit!important;display:inline-block;min-width:1.55em;margin-right:.2em;font-variant-numeric:tabular-nums}
+.pane h3 + h4{margin-top:1.1em!important}
+/* 낯선 용어 풀이 */
+.pane strong.gt{cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--sub) 80%,transparent)}
+.gloss-pop{position:fixed;z-index:80;display:none;max-width:min(340px,calc(100vw - 24px));background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:8px;padding:10px 13px 11px;font-size:14px;line-height:1.55;box-shadow:0 8px 22px rgba(0,0,0,.18);word-break:keep-all}
+.gloss-pop.on{display:block}
+.gloss-pop .gk{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:3px}

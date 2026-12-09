@@ -1,0 +1,56 @@
+
+/* qcard: 문제 ID·소목차 태그, 카드로 풀기 */
+.pane h3 .qid{display:inline-block;margin-left:.5em;padding:1px 7px;border:1.5px solid var(--ink);border-radius:6px;font:700 .62em/1.5 inherit;font-family:inherit;letter-spacing:.02em;vertical-align:.15em}
+.pane h3 .qsub{display:inline-block;margin-left:.4em;font:600 .62em/1.5 inherit;font-family:inherit;color:var(--sub);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;vertical-align:.15em}
+.qlaunch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:.6em 0 1.4em;padding:14px 16px;border:2px solid var(--ink);border-radius:14px}
+.qlaunch b{font-size:1.02em}
+.qlaunch span{color:var(--sub);font-size:.9em;flex:1 1 200px}
+.qlaunch button,.qcfg .go,.qcv .nav button{border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:99px;padding:9px 18px;font:700 14px/1 inherit;font-family:inherit;cursor:pointer}
+.qcfg,.qcv{position:fixed;inset:0;z-index:40;display:none;background:color-mix(in srgb,var(--ink) 38%,transparent)}
+.qcfg.on,.qcv.on{display:block}
+.qcfg .pn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 30px);overflow:auto;background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:18px 18px 16px}
+.qcfg h4{margin:0 0 4px;font-size:18px}
+.qcfg .lab{margin:16px 0 7px;font-weight:800;font-size:13.5px}
+.qcfg .chips{display:flex;flex-wrap:wrap;gap:6px}
+.qcfg .chips button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:7px 11px;font:600 13px/1.2 inherit;font-family:inherit;cursor:pointer;text-align:left}
+.qcfg .chips button.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.qcfg .chips button small{opacity:.65;margin-left:4px;font-weight:500}
+.qcfg .chips.sub button{border-radius:10px}
+.qcfg .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;position:sticky;bottom:-16px;background:var(--paper);padding:10px 0 2px}
+.qcfg .foot .cnt{color:var(--sub);font-size:13.5px}
+.qcfg .x,.qcv .x{border:0;background:none;color:var(--sub);font:600 14px/1 inherit;font-family:inherit;cursor:pointer;padding:6px}
+.qcfg .go:disabled{opacity:.35;cursor:default}
+.qcv{background:var(--bg,var(--paper))}
+.qcv .top{display:flex;align-items:center;gap:10px;max-width:620px;margin:0 auto;padding:12px 14px 6px}
+.qcv .top .pr{flex:1;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+.qcv .top .pr i{display:block;height:100%;background:var(--ink);transition:width .25s}
+.qcv .top .meta{font:700 13px/1 inherit;font-family:inherit;min-width:52px;text-align:right}
+.qcv .stage{position:absolute;inset:48px 0 0;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 12px calc(90px + env(safe-area-inset-bottom))}
+.qcv .card{max-width:620px;margin:0 auto;background:var(--paper);border:2px solid var(--ink);border-radius:20px;padding:18px 18px 20px;box-shadow:0 6px 0 var(--ink);font-size:16.5px;line-height:1.65;animation:qin .22s ease}
+.qcv .card.back{animation:qback .22s ease}
+@keyframes qin{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes qback{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.qcv .hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:12px}
+.qcv .hd .id{padding:2px 8px;border-radius:7px;background:var(--ink);color:var(--paper);font:800 12.5px/1.5 inherit;font-family:inherit;letter-spacing:.03em}
+.qcv .hd .sj{font:700 13px/1.4 inherit;font-family:inherit}
+.qcv .hd .sb{font:600 12.5px/1.4 inherit;font-family:inherit;color:var(--sub);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.qcv .stem p{margin:0 0 .7em}
+.qcv ul.o{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.qcv ul.o li{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;line-height:1.5}
+.qcv ul.o li strong{margin-right:.2em}
+.qcv ul.o.done li{cursor:default}
+.qcv ul.o li.right{border-color:var(--ess);background:color-mix(in srgb,var(--ess) 13%,transparent)}
+.qcv ul.o li.wrong{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 11%,transparent)}
+.qcv .ex{margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--line);font-size:15px}
+.qcv .ex p{margin:0 0 .6em}
+.qcv .ex .ref{color:var(--sub);font-size:13.5px;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.qcv .nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg,var(--paper)) 35%)}
+.qcv .nav button{min-width:120px}
+.qcv .nav button.ghost{background:var(--paper);color:var(--ink)}
+.qcv .nav button:disabled{opacity:.35}
+.qcv .end{max-width:620px;margin:0 auto;text-align:center;padding-top:24px}
+.qcv .end .big{font-size:44px;font-weight:800;margin:.2em 0}
+.qcv .end .miss{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0}
+.qcv .end .miss button{border:1.5px solid var(--acc);color:var(--acc);background:transparent;border-radius:8px;padding:5px 9px;font:700 12.5px/1 inherit;font-family:inherit;cursor:pointer}
+body.kr .qcv :has(> .ko) > .en,body.kr .qcfg :has(> .ko) > .en{display:none}
+body:not(.kr) .qcv .ko,body:not(.kr) .qcfg .ko{display:none!important}

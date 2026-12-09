@@ -1,0 +1,104 @@
+/* #fab-group */
+
+.fab > [data-f="edit"]{background:var(--ink)!important;color:var(--paper)!important;border-color:var(--ink)!important;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.fab > [data-f="edit"]::before{content:"✎ ";font-weight:400}
+body.editing .fab > [data-f="edit"]{background:#f5c26b!important;color:#23221f!important;border-color:#f5c26b!important}
+
+/* #pickle-theme */
+
+/* 🩷 피클 테마: 설정 › 디자인 스타일.  화면 모드(밝게ㆍ어둡게)와 따로 조합 */
+:root[data-design="pickle"]{--bg:light-dark(#fbf6f7,#1c1618);--paper:light-dark(#ffffff,#261e21);--ink:light-dark(#241c1f,#f5edf0);--sub:light-dark(#76676c,#b8a6ac);--line:light-dark(#f0dfe4,#3d3035);--acc:light-dark(#e85d8a,#ff8ab0);--acc-soft:light-dark(#fff0f5,#38252d);--quote:light-dark(#fff7fa,#2f2428);--ess:light-dark(#2b74a5,#7bc4f2);--pk-shadow:0 6px 22px light-dark(rgba(232,93,138,.07),rgba(0,0,0,.35))}
+:root[data-design^="pickle"] body{background:var(--bg)}
+:root[data-design^="pickle"] .pane{border-radius:20px;border:1px solid var(--line);box-shadow:var(--pk-shadow);line-height:1.76;letter-spacing:-.01em}
+:root[data-design^="pickle"] header.top{backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+
+:root[data-design^="pickle"] .tabs button,:root[data-design^="pickle"] header .kobtn,:root[data-design^="pickle"] .seg{border-radius:999px}
+:root[data-design^="pickle"] .tabs button[aria-selected="true"]{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important;box-shadow:0 3px 10px light-dark(rgba(232,93,138,.25),rgba(0,0,0,.4))}
+:root[data-design^="pickle"] .toc a{border-radius:10px;padding:5px 9px;transition:background-color .15s,color .15s}
+:root[data-design^="pickle"] .toc a:hover,:root[data-design^="pickle"] .toc a.on{background:var(--acc-soft);color:var(--acc)}
+:root[data-design^="pickle"] .pane blockquote{background:var(--quote);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+:root[data-design^="pickle"] .pane .gt{text-decoration-color:currentColor!important;text-decoration-thickness:1.5px;text-underline-offset:4px}
+:root[data-design^="pickle"] .pane .gt:hover{background:var(--acc-soft);border-radius:5px}
+:root[data-design^="pickle"] .gx-pop,:root[data-design^="pickle"] .sref-pop{border-radius:18px!important;border:1.5px solid var(--acc)!important;background:var(--paper)!important;box-shadow:0 12px 30px light-dark(rgba(232,93,138,.18),rgba(0,0,0,.5))!important}
+:root[data-design^="pickle"] .pane .mn:not(.mn-tip):not(.mn-inl){--hwc:light-dark(#b0305c,#ffb3cc)}
+:root[data-design^="pickle"] .pane table{border-radius:16px;overflow:hidden;border:1px solid var(--line);border-collapse:separate;border-spacing:0}
+:root[data-design^="pickle"] .pane thead th{background:var(--acc-soft);color:var(--ink);border-bottom:1px solid var(--line)}
+:root[data-design^="pickle"] .pane tbody tr:nth-child(even) td{background:light-dark(#fffafc,#2b2226)}
+:root[data-design^="pickle"] .pane :is(th,td){padding:14px 18px!important;vertical-align:top}
+:root[data-design^="pickle"] .pane :is(th,td):first-child{padding-left:24px!important}
+:root[data-design^="pickle"] .pane :is(th,td):last-child{padding-right:24px!important}
+:root[data-design^="pickle"] .pane thead th{padding-top:16px!important;padding-bottom:12px!important}
+:root[data-design^="pickle"] .fab{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:var(--pk-shadow)}
+:root[data-design^="pickle"] .fab button{border-radius:999px}
+:root[data-design^="pickle"] .fab button.on,:root[data-design^="pickle"] .fab > [data-f="edit"]{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+:root[data-design^="pickle"] .resume{background:var(--paper);color:var(--ink);border:1.5px solid var(--acc);border-radius:999px;box-shadow:var(--pk-shadow)}
+:root[data-design^="pickle"] .set-pn,:root[data-design^="pickle"] .vi-card{border-radius:20px}
+:root[data-design^="pickle"] .vi-bar{border-radius:999px;border-color:var(--acc)}
+:root[data-design^="pickle"] .pane .qcard,:root[data-design^="pickle"] .pane details{border-radius:18px}
+:root[data-design^="pickle"] body.clz .pane :is(li,p,td,th) strong:not(.kw):not(.rev){background:var(--acc-soft)!important;border-bottom:2px solid var(--acc);border-radius:6px}
+/* 글래스모피즘: 핑크ㆍ라벤더 그라데이션 바탕 위에 반투명 유리 카드 */
+:root[data-design^="pickle"]{--glass:light-dark(rgba(255,255,255,.68),rgba(38,30,34,.68));--glass-hi:light-dark(rgba(255,255,255,.74),rgba(35,28,31,.76));--glass-bd:light-dark(rgba(255,255,255,.8),rgba(255,180,210,.17))}
+:root[data-design="pickle"] body{background:radial-gradient(circle at 15% 10%,light-dark(rgba(255,194,217,.38),rgba(232,93,138,.14)),transparent 42%),radial-gradient(circle at 85% 25%,light-dark(rgba(216,205,255,.32),rgba(130,100,210,.12)),transparent 45%),radial-gradient(circle at 50% 95%,light-dark(rgba(255,214,230,.28),rgba(232,93,138,.08)),transparent 50%),var(--bg)!important;background-attachment:fixed!important}
+:root[data-design^="pickle"] .pane{background:transparent!important;border:0!important;box-shadow:none!important}
+:root[data-design^="pickle"] .pane > :is(ul,ol,blockquote,.tbl,table,details),:root[data-design^="pickle"] .pane > p:not(:has(> em:only-child)){background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid var(--glass-bd);border-radius:20px;box-shadow:0 8px 32px light-dark(rgba(232,93,138,.08),rgba(0,0,0,.38)),inset 0 1px 0 light-dark(rgba(255,255,255,.85),rgba(255,255,255,.08));margin:0 0 16px}
+:root[data-design^="pickle"] .pane > :is(ul,ol){padding:16px 20px 16px 40px}
+:root[data-design^="pickle"] .pane > p{padding:14px 20px}
+:root[data-design^="pickle"] header.top,:root[data-design^="pickle"] .toc,:root[data-design^="pickle"] .fab,:root[data-design^="pickle"] .gx-pop,:root[data-design^="pickle"] .sref-pop,:root[data-design^="pickle"] .resume,:root[data-design^="pickle"] .set-pn,:root[data-design^="pickle"] .vi-bar,:root[data-design^="pickle"] .vi-card{background:var(--glass-hi)!important;-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);border:1px solid var(--glass-bd)!important}
+:root[data-design^="pickle"] .toc{border-radius:20px;padding:12px 8px}
+:root[data-design^="pickle"] .fab{border-radius:24px}
+@keyframes pickleBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.04)}}
+:root[data-design^="pickle"] header.top h1::before{animation:pickleBreathe 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){:root[data-design^="pickle"] header.top h1::before{animation:none}}
+:root[data-design^="pickle"] .pane[data-tab="tab15"] > ul{background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+:root[data-design^="pickle"] .pane[data-tab="tab15"] > ul > li{list-style:none;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--glass-bd);border-radius:14px;padding:12px 14px;margin:0 0 8px;min-height:48px;box-sizing:border-box;transition:background-color .15s,border-color .15s}
+:root[data-design^="pickle"] .pane[data-tab="tab15"] > ul > li:hover{background:var(--acc-soft);border-color:var(--acc)}
+
+/* 🥒 피클 그린: 구조는 같고 색만 바꿈 */
+:root[data-design="pickle-blue"]{--bg:light-dark(#f3f7fd,#11161f);--paper:light-dark(#ffffff,#1a2130);--ink:light-dark(#161d29,#e9eef7);--sub:light-dark(#5f6b80,#a3afc4);--line:light-dark(#dde6f4,#2b364a);--acc:light-dark(#0b57d0,#8ab4f8);--acc-soft:light-dark(#eaf1fd,#1d2a42);--quote:light-dark(#f4f8fe,#1f2738);--ess:light-dark(#1f6f9f,#74c0eb);--pk-shadow:0 6px 22px light-dark(rgba(11,87,208,.07),rgba(0,0,0,.38));--glass:light-dark(rgba(255,255,255,.68),rgba(26,33,48,.68));--glass-hi:light-dark(rgba(255,255,255,.74),rgba(26,33,48,.76));--glass-bd:light-dark(rgba(255,255,255,.8),rgba(150,190,250,.16))}
+:root[data-design="pickle-blue"] body{background:radial-gradient(circle at 15% 10%,light-dark(rgba(150,190,250,.36),rgba(11,87,208,.16)),transparent 42%),radial-gradient(circle at 85% 25%,light-dark(rgba(196,214,252,.28),rgba(80,110,200,.12)),transparent 45%),var(--bg)!important;background-attachment:fixed!important}
+:root[data-design="pickle-blue"] .pane .mn:not(.mn-tip):not(.mn-inl){--hwc:light-dark(#1d4fa8,#a9c7ff)}
+:root[data-design="pickle-blue"] .gx-pop,:root[data-design="pickle-blue"] .sref-pop{box-shadow:0 12px 30px light-dark(rgba(11,87,208,.16),rgba(0,0,0,.5))!important}
+/* 오른쪽 버튼 줄(사이드바)도 유리 알약 */
+:root[data-design^="pickle"] .fab{background:var(--glass)!important;-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);border:1px solid var(--glass-bd)!important;box-shadow:0 8px 28px light-dark(rgba(0,0,0,.07),rgba(0,0,0,.35)),inset 0 1px 0 light-dark(rgba(255,255,255,.85),rgba(255,255,255,.06))}
+:root[data-design^="pickle"] .fab > button:not([data-f="edit"]){background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.06))!important;border:1px solid var(--glass-bd)!important;color:var(--ink)!important;box-shadow:none!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:root[data-design^="pickle"] .fab > button:not([data-f="edit"]):hover{background:var(--acc-soft)!important;color:var(--acc)!important}
+:root[data-design^="pickle"] .fab > button.on:not([data-f="edit"]){background:var(--acc)!important;color:#fff!important}
+:root[data-design^="pickle"] .toc a.on,:root[data-design^="pickle"] .toc a[aria-current]{background:var(--acc-soft);color:var(--acc)}
+/* 편집 버튼: 원색 채움 대신 색이 비치는 유리 */
+:root[data-design^="pickle"] .fab > button[data-f="edit"][data-f]{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 30%,transparent),color-mix(in srgb,var(--acc) 14%,transparent))!important;color:var(--acc)!important;border:1px solid color-mix(in srgb,var(--acc) 40%,rgba(255,255,255,.7))!important;-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12)),0 4px 14px color-mix(in srgb,var(--acc) 22%,transparent)!important;font-weight:800}
+:root[data-design^="pickle"] body.editing .fab > button[data-f="edit"][data-f]{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 85%,#fff),var(--acc))!important;color:#fff!important}
+/* 8. 상단 바 컨트롤: 유리 알약 */
+:root[data-design^="pickle"] .seg{background:light-dark(rgba(255,255,255,.58),rgba(35,28,31,.62))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line)!important;border-radius:999px;padding:3px;gap:2px}
+:root[data-design="pickle-blue"] .seg{background:light-dark(rgba(255,255,255,.58),rgba(26,33,48,.62))!important}
+:root[data-design^="pickle"] .seg button{border:0!important;border-radius:999px!important;background:transparent!important;color:var(--sub)!important}
+:root[data-design^="pickle"] .seg button[aria-pressed="true"]{background:var(--acc)!important;color:#fff!important;box-shadow:0 2px 8px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.35))}
+:root[data-design^="pickle"] .seg button[aria-pressed="true"] small{color:#fff}
+:root[data-design^="pickle"] header .kobtn{background:var(--glass)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:999px!important;box-shadow:0 2px 10px light-dark(rgba(0,0,0,.04),rgba(0,0,0,.25))}
+:root[data-design^="pickle"] header .kobtn svg{color:var(--acc)}
+:root[data-design^="pickle"] header .kobtn[aria-pressed=true]{background:var(--acc)!important;color:#fff!important}
+:root[data-design^="pickle"] .xpchip b{color:var(--acc)}
+:root[data-design^="pickle"] .xpchip i{background:var(--acc-soft)}
+:root[data-design^="pickle"] .xpchip em{background:var(--acc)}
+:root[data-design^="pickle"] .xpchip[data-new]:not([data-new=""])::after,:root[data-design^="pickle"] header .kobtn .n{background:var(--acc)!important;color:#fff!important;border-radius:999px}
+:root[data-design^="pickle"] .tabs{gap:6px;padding:6px 0;border-bottom:0!important}
+:root[data-design^="pickle"] .tabs button{border:1px solid transparent!important;border-radius:999px!important;padding:8px 14px!important;background:transparent!important;color:var(--sub)!important;box-shadow:none!important}
+:root[data-design^="pickle"] .tabs button .pg{display:none}
+:root[data-design^="pickle"] .tabs button .no{color:var(--acc)}
+:root[data-design^="pickle"] .tabs button[aria-selected="true"]{background:var(--acc-soft)!important;color:var(--acc)!important;border-color:var(--line)!important;font-weight:700}
+:root[data-design^="pickle"] .tabs button[data-tab="tab15"]:not([aria-selected="true"]),:root[data-design^="pickle"] .tabs button[data-tab="tab0"]:not([aria-selected="true"]){background:var(--glass)!important;border-color:var(--line)!important}
+:root[data-design^="pickle"] .bb{background:var(--glass-hi)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--glass-bd)!important}
+:root[data-design^="pickle"] .bb button.on{background:var(--acc)!important;color:#fff!important;border-radius:14px}
+:root[data-design^="pickle"] .fab > [data-f="edit"],:root[data-design^="pickle"] .vi-bar .vi-go{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+
+/* #oneq-css */
+
+.pane[data-tab="tab15"].oneq > :is(h2,.kobar,h3,p,ul,ol,details,table,div.tbl):not(.qcur){display:none!important}
+.pane[data-tab="tab15"].oneq > p:first-child{display:block!important}
+.oneq-nav{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:12;display:flex;align-items:center;justify-content:center;gap:10px;margin:18px auto 6px;width:max-content;max-width:100%;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 8px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.oneq-nav button{white-space:nowrap;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
+.oneq-nav button.go{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.oneq-nav .pos{font-variant-numeric:tabular-nums;font-size:14px;color:var(--sub);min-width:6em;text-align:center}
+.oneq-nav .all{font-weight:500;font-size:12.5px;padding:6px 10px}
+:root[data-design^="pickle"] .oneq-nav{background:var(--glass-hi);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-color:var(--glass-bd)}
+:root[data-design^="pickle"] .oneq-nav button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (max-width:899px){.oneq-nav{bottom:calc(74px + env(safe-area-inset-bottom));gap:6px;padding:5px 6px}.oneq-nav button{padding:8px 12px;font-size:13.5px}.oneq-nav .pos{min-width:4.5em;font-size:13px}}

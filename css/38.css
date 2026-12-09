@@ -1,0 +1,6 @@
+/* #tb-slim */
+
+header .tools > .kobtn:not(.srchbtn):not(.xpchip):not(.stud),header .tools > .fzsw,header .tools > .qall,header .tools > .frbtn{display:none!important}
+header .tools > .stud.tb-hide{display:none!important}
+header .tools > .stud.tb-set{display:inline-flex;align-items:center;gap:5px}
+header .tools > .stud.tb-set svg{width:15px;height:15px}

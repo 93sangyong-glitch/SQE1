@@ -1,0 +1,5 @@
+/* #subj-title */
+
+.pane p.subj{text-align:center!important;margin:.2em 0 1.2em}
+.pane p.subj em{display:inline;font-style:normal;font-weight:800;font-size:clamp(26px,3vw,36px);line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
+.pane p.subj + hr{display:none}

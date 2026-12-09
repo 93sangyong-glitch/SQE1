@@ -1,0 +1,40 @@
+/* 글래스모피즘 강화 (피클 테마) */
+:root[data-design^="pickle"]{--gl-bg:light-dark(rgba(255,255,255,.52),rgba(28,30,40,.52));--gl-bg2:light-dark(rgba(255,255,255,.66),rgba(30,32,44,.66));--gl-bd:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.12));--gl-hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.10));--gl-sh:0 10px 34px light-dark(rgba(40,60,120,.10),rgba(0,0,0,.40)),0 1px 3px light-dark(rgba(40,60,120,.06),rgba(0,0,0,.3))}
+/* 유리 뒤에 색이 있어야 유리가 보인다: 은은한 색 덩어리 배경 */
+:root[data-design^="pickle"] body{background:
+  radial-gradient(42vw 42vw at 8% 6%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),
+  radial-gradient(38vw 38vw at 92% 22%,light-dark(rgba(255,170,200,.30),rgba(200,90,140,.18)),transparent 70%),
+  radial-gradient(46vw 46vw at 60% 98%,light-dark(rgba(150,220,255,.30),rgba(60,120,180,.18)),transparent 70%),
+  radial-gradient(30vw 30vw at 20% 70%,light-dark(rgba(190,170,255,.22),rgba(110,90,200,.14)),transparent 70%),
+  var(--bg)!important;background-attachment:fixed!important}
+/* 본문 카드 */
+:root[data-design^="pickle"] .pane > :is(ul,ol,blockquote,.tbl,table,details),:root[data-design^="pickle"] .pane > p:not(:has(> em:only-child)){background:var(--gl-bg)!important;border:1px solid var(--gl-bd)!important;box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-sh)!important;-webkit-backdrop-filter:blur(22px) saturate(170%)!important;backdrop-filter:blur(22px) saturate(170%)!important}
+/* 위쪽 머리 */
+:root[data-design^="pickle"] header.top{background:light-dark(rgba(255,255,255,.42),rgba(24,26,36,.5))!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;backdrop-filter:blur(26px) saturate(180%)!important;border-bottom:1px solid var(--gl-bd)!important;box-shadow:0 6px 24px light-dark(rgba(40,60,120,.06),rgba(0,0,0,.3))}
+/* 왼쪽 목차 */
+:root[data-design^="pickle"] .toc{background:var(--gl-bg)!important;border:1px solid var(--gl-bd)!important;box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-sh)!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+/* 팝업ㆍ패널 */
+:root[data-design^="pickle"] :is(.gx-pop,.sref2-pop,.sref-pop,.gloss-pop,.pend-list,.ed-mini,.en-peek,.qann,.sqback,.dlab .box,.selfchk .box,.qst .pn,.qgrid .gb,.qcfg .pn,.oneq-nav,.vi-bar,.ed-bar){background:var(--gl-bg2)!important;border:1px solid var(--gl-bd)!important;box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-sh)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;backdrop-filter:blur(24px) saturate(180%)!important}
+/* 문제 카드 */
+:root[data-design^="pickle"] .qcv{background:
+  radial-gradient(40vw 40vw at 10% 10%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 70%),
+  radial-gradient(40vw 40vw at 90% 90%,light-dark(rgba(255,170,200,.28),rgba(200,90,140,.16)),transparent 70%),var(--bg)!important}
+:root[data-design^="pickle"] .qcv .card{background:var(--gl-bg)!important;border:1px solid var(--gl-bd)!important;border-radius:26px!important;box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-sh)!important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+:root[data-design^="pickle"] .qcv ul.o li,:root[data-design^="pickle"] li.opt{background:light-dark(rgba(255,255,255,.55),rgba(40,42,56,.5));border-color:var(--gl-bd);box-shadow:inset 0 1px 0 var(--gl-hi)}
+:root[data-design^="pickle"] .qcv .top{background:transparent}
+:root[data-design^="pickle"] .qcv .top .pr{background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.1))}
+:root[data-design^="pickle"] .qcv .nav{background:linear-gradient(transparent,light-dark(rgba(255,255,255,.55),rgba(20,22,30,.55)))!important}
+/* 설정 창 */
+:root[data-design^="pickle"] .set-pn{background:light-dark(rgba(255,255,255,.80),rgba(26,28,38,.82))!important;border:1px solid var(--gl-bd)!important;box-shadow:inset 0 1px 0 var(--gl-hi),0 20px 60px rgba(0,0,0,.18)!important;-webkit-backdrop-filter:blur(30px) saturate(180%)!important;backdrop-filter:blur(30px) saturate(180%)!important}
+/* 오른쪽 버튼 모음ㆍ휴대폰 아래 막대 */
+:root[data-design^="pickle"] :is(.fab,.bb,nav.bbar,.mbar){background:var(--gl-bg2)!important;border:1px solid var(--gl-bd)!important;box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-sh)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;backdrop-filter:blur(24px) saturate(180%)!important}
+/* 표머리ㆍ구분선은 은은하게 */
+:root[data-design^="pickle"] .pane table th{background:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.06))}
+:root[data-design^="pickle"] .qcv .top{border-bottom:1px solid var(--gl-bd)!important;border-top:0!important}
+/* 휴대폰 아래 막대: 떠 있는 유리 막대 */
+:root[data-design^="pickle"] nav.bb{background:light-dark(rgba(255,255,255,.42),rgba(24,26,36,.5))!important;-webkit-backdrop-filter:blur(26px) saturate(190%)!important;backdrop-filter:blur(26px) saturate(190%)!important;border:0!important;border-top:1px solid var(--gl-bd)!important;box-shadow:inset 0 1px 0 var(--gl-hi),0 -8px 30px light-dark(rgba(40,60,120,.08),rgba(0,0,0,.35))!important}
+:root[data-design^="pickle"] nav.bb button{background:transparent!important;border:0!important;box-shadow:none!important}
+:root[data-design^="pickle"] nav.bb button.on,:root[data-design^="pickle"] nav.bb button[aria-pressed="true"]{background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.12))!important;border-radius:14px!important;box-shadow:inset 0 1px 0 var(--gl-hi)!important;color:var(--acc)!important}
+/* 편집 중 떠 있는 도구는 글씨가 비치지 않게 더 불투명하게 */
+:root:root[data-design^="pickle"] :is(.ed-mini,.en-peek,.pend-list,.qann){background:light-dark(rgba(255,255,255,.9),rgba(28,30,40,.92))!important}
+:root:root[data-design^="pickle"] :is(.ed-bar,.vi-bar){background:light-dark(rgba(255,255,255,.78),rgba(28,30,40,.82))!important}
