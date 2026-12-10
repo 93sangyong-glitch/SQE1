@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!-- SQE1 스튜디오 · Pickle Design System v3 · 2026-12-10 -->
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAFAFB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101013" media="(prefers-color-scheme: dark)">
+<title>SQE1 스튜디오</title>
+<!-- iPhone 사파리 "홈 화면에 추가" — 주소창 없이 앱처럼 열린다 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SQE1 스튜디오">
+<link rel="apple-touch-icon" href="c-d.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style2.css">
+<!-- the first screen never waits for a script injection -->
+<script src="d-meta.js"></script>
+<script src="d-secq.js"></script>
+<script src="d-tab1.js"></script>
+</head>
+<body>
+<header id="top" class="topwrap">
+  <div class="topbar">
+    <button id="subjBtn" class="ttl" aria-label="과목 선택">
+      <span class="t"><i class="mark" aria-hidden="true"></i><span class="tt">SQE1 스튜디오</span></span>
+      <span class="sub"><b id="subjName">BLP</b><i>·</i><span id="crumb" class="crumb"></span></span>
+    </button>
+    <div class="tacts">
+      <button id="ttsTopBtn" class="ibtn tico" aria-label="본문 듣기" aria-pressed="false" title="본문 듣기"><span class="em">🔊</span></button>
+      <button id="blindTopBtn" class="ibtn tico" aria-label="암기 가리기" aria-pressed="false" title="암기 가리기"><span class="em">🙈</span></button>
+      <button id="podTopBtn" class="ibtn tico" aria-label="팟캐스트" aria-pressed="false" title="팟캐스트"><span class="em">🎧</span></button>
+      <button id="setBtn" class="ibtn tico" aria-label="읽기 설정" title="읽기 설정"><span class="em">⚙️</span></button>
+      <button id="editBtn" class="ibtn tico" aria-label="줄 편집" title="줄 편집">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>
+      </button>
+      <button id="egBtn" class="egtog" aria-pressed="true" title="영문 병기 표시">병기</button>
+      <button id="langBtn" class="lang" data-l="ko" aria-label="언어 전환"><span id="langKo">한</span><span class="sep">/</span><span id="langEn">EN</span></button>
+    </div>
+  </div>
+  <div id="readProg" class="readprog" aria-hidden="true"><i></i></div>
+</header>
+
+<nav id="subjRail" class="railchips" aria-label="과목"></nav>
+
+<div id="gamebar" class="gameline" hidden></div>
+
+<aside id="rail">
+  <div id="railHead" class="rail-head">
+    <div class="rail-title">SQE1 스튜디오</div>
+    <div class="rail-sub">FLK1 · FLK2 · 1,783문항</div>
+  </div>
+  <nav id="toc" class="toc"></nav>
+  <div class="rail-foot">
+    <div id="progMini" class="prog-mini"></div>
+    <button id="whoBtn" class="tiny">동기화 상태</button>
+  </div>
+</aside>
+
+<main id="view"><div class="loading">불러오는 중…</div></main>
+
+<div class="botfade" aria-hidden="true"></div>
+<div class="thumbwrap" aria-hidden="true"></div>
+<div id="thumb" class="thumb">
+  <button id="menu" class="ibtn" aria-label="목차">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+  </button>
+  <span class="div"></span>
+  <div id="modes" class="modes segmini"></div>
+  <span class="div"></span>
+  <button id="podBtn" class="ibtn" aria-label="팟캐스트" style="font-size:17px;line-height:1">🎧</button>
+  <span class="div"></span>
+  <button id="subjOpen" class="ibtn" aria-label="과목 선택">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>
+  </button>
+</div>
+
+<div id="gview" class="gview" hidden aria-label="성장 · 마스터리">
+  <div class="gv-top">
+    <button id="gvBack" class="gv-back" aria-label="노트로 돌아가기"><span class="ar">←</span>노트 돌아가기</button>
+    <span class="gv-tag">🎮 성장 · 마스터리</span>
+  </div>
+  <div id="gvBody" class="gv-body"></div>
+</div>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-bg"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true">
+    <div class="sheet-head"><b id="sheetTitle"></b><button id="sheetClose" class="ibtn sm" aria-label="닫기">✕</button></div>
+    <div id="sheetBody" class="sheet-body"></div>
+  </div>
+</div>
+
+<!-- line selection toolbar + edit toolbar share one bar -->
+<div id="bar" class="bar" hidden>
+  <div id="barHint" class="bar-hint"></div>
+  <div id="barTools" class="bar-tools"></div>
+</div>
+
+<a id="suggestBtn" class="suggest-fab" href="prompt:SQE1 스튜디오에서 방금 드래그한 부분 수정 제안할게요." hidden>💡 수정 제안</a>
+<button id="hlBtn" class="hl-fab" hidden>🖍️ 형광펜</button>
+
+<div id="podbar" class="podbar" hidden>
+  <div class="pb-cv" id="pbCv"></div>
+  <div class="pb-tx"><b id="pbTitle">—</b><span id="pbTime">0:00 / 0:00</span></div>
+  <button class="pbt" id="pbBack" aria-label="15초 뒤로">−15</button>
+  <button class="pbt play" id="pbPlay" aria-label="재생">▶</button>
+  <button class="pbt" id="pbFwd" aria-label="15초 앞으로">+15</button>
+  <button class="pbt spd" id="pbSpd" aria-label="배속">1×</button>
+  <button class="pbt x" id="pbX" aria-label="닫기">✕</button>
+  <div class="pb-prog"><i id="pbProg"></i></div>
+</div>
+
+<div id="ttsbar" class="ttsbar" hidden>
+  <div class="tb-cv" id="tbCv"></div>
+  <div class="tb-tx"><b>🔊 본문 듣기</b><span id="tbLine">—</span></div>
+  <button class="pbt play" id="tbPlay" aria-label="재생·일시정지">▶</button>
+  <button class="pbt" id="tbNext" aria-label="다음 문장">⏭</button>
+  <button class="pbt" id="tbSpd" aria-label="배속">1×</button>
+  <button class="pbt x" id="tbX" aria-label="닫기">✕</button>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
