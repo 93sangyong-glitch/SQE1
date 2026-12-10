@@ -538,6 +538,7 @@ body.bars2 .podbar{bottom:calc(140px + var(--safe-b) + var(--kb))}
 body.bars2 .ttsbar{bottom:calc(72px + var(--safe-b) + var(--kb))}
 
 .qstem,.qq,.qcard [data-hk],.qans{-webkit-user-select:text;user-select:text}
+.qstem{font-size:16.4px!important;line-height:1.68!important;color:var(--text-primary)!important;margin:0 0 12px!important}
 /* 선택 도구 두 개가 겹치지 않게 — 형광펜은 수정 제안 위에 */
 .hl-fab{bottom:calc(126px + var(--safe-b) + var(--kb))}
 body.baron .hl-fab{bottom:calc(214px + var(--safe-b) + var(--kb))}
