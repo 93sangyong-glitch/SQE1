@@ -3587,7 +3587,7 @@ function syncDirtyFlush() {
 }
 function syncTouch(key, delay) {
   if (SYNC.applying || !key) return;
-  DIRTY[key] = 1;
+  DIRTY[key] = Date.now();
   syncDirtyFlush();
   syncSchedule(delay);
 }
@@ -3860,7 +3860,7 @@ function syncMerge(remote, markDirty) {
         var pick = syncPickVal(m[1], cur, wire);
         if (pick === cur) return;
         kv[key] = pick; save(key, pick, 400); n++;
-        if (markDirty) { DIRTY[key] = 1; }
+        if (markDirty) { DIRTY[key] = Date.now(); }
       });
     });
     if (markDirty) syncDirtyFlush();
@@ -3931,7 +3931,7 @@ function syncPullOnce() {
 function syncPushOnce() {
   if (SYNC.busy) { SYNC.again = 1; return Promise.resolve(0); }
   SYNC.busy = 1;
-  var changed = 0;
+  var changed = 0, t0 = Date.now();
   return syncPullOnce().then(function (n) {
     changed = n;
     var pk = syncPack();
@@ -3939,7 +3939,9 @@ function syncPushOnce() {
     return syncCall('push', { data: pk.payload });
   }).then(function (j) {
     syncMark(j.at);
-    DIRTY = {}; syncDirtyFlush();
+    /* 올리는 동안에 새로 바뀐 키는 표시를 남겨 둔다 — 다음 pull에서 지지 않도록 */
+    Object.keys(DIRTY).forEach(function (k) { if ((DIRTY[k] || 0) <= t0) delete DIRTY[k]; });
+    syncDirtyFlush();
     if (changed) {
       paintGame();
       if (typeof updateMini === 'function') updateMini();
