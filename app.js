@@ -2127,6 +2127,7 @@ if (hlBtnEl) {
 }
 var sBtn = $('#suggestBtn');
 if (sBtn) {
+  var isGhPages = /github\.io$/i.test(location.hostname || '');
   var persistSuggest = function () {
     if (!S._pendingSuggest) return;
     var raw = JSON.stringify(S._pendingSuggest);
@@ -2134,7 +2135,50 @@ if (sBtn) {
     save('mn:__suggest_latest', raw, 0);
   };
   sBtn.addEventListener('pointerdown', persistSuggest);
-  sBtn.addEventListener('click', persistSuggest);
+  sBtn.addEventListener('click', function (ev) {
+    persistSuggest();
+    if (!isGhPages) return;
+    ev.preventDefault();
+    var p = S._pendingSuggest || {};
+    var locStr = (p.subj || p.tab || '') + (p.sec ? ' · ' + p.sec : '') + (p.lineId ? ' (' + p.lineId + ')' : '');
+    var qTxt = p.text || '';
+    var html =
+      '<div class="term g-head">수정 제안 보내기</div>' +
+      '<p class="def" style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px">' + esc(locStr) + '</p>' +
+      '<div style="padding:10px 12px;border-radius:12px;background:var(--bg-subtle);font-size:13.4px;line-height:1.55;margin-bottom:10px">"' + esc(qTxt) + '"</div>' +
+      '<textarea id="ghSugNote" rows="3" placeholder="어떻게 고치면 좋을지 메모를 적어 주세요 (예: B 목차 크기 키워줘)" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--hairline-strong);background:var(--bg-surface);color:var(--text-primary);font-size:14px;line-height:1.5;resize:vertical"></textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:10px">' +
+      '<button id="ghSugCopy" class="btn" style="flex:1;justify-content:center;background:var(--accent);color:#fff">📋 복사해서 피클에 붙여넣기</button>' +
+      '</div>';
+    openSheet('<span class="g-badge">💡 수정 제안</span>', html);
+    var copyBtn = $('#ghSugCopy');
+    if (copyBtn) copyBtn.onclick = function () {
+      var note = ($('#ghSugNote') && $('#ghSugNote').value || '').trim();
+      var payload = 'SQE1 스튜디오 수정 제안\n- 위치: ' + locStr + '\n- 구절: "' + qTxt + '"' + (note ? '\n- 요청: ' + note : '');
+      var done = function () {
+        closeSheet();
+        sBtn.hidden = true;
+        toast('복사했어요! 피클 채팅에 붙여넣어 주세요');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(done, function () {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = payload; document.body.appendChild(ta); ta.select();
+            document.execCommand('copy'); document.body.removeChild(ta);
+            done();
+          } catch (e) { toast('구절을 길게 눌러 복사해 주세요'); }
+        });
+      } else {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = payload; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+          done();
+        } catch (e) { toast('구절을 길게 눌러 복사해 주세요'); }
+      }
+    };
+  });
 }
 
 /* ═══════════════════════════════════════════════════════════════
