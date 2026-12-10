@@ -1641,7 +1641,7 @@ document.addEventListener('click', function (ev) {
   var ranges = hlList(qi, key);
   if (!ranges[ri]) return;
   S.hl[qi] = (S.hl[qi] || []).filter(function (x) { return x !== ranges[ri]; });
-  paintHl(qi, mk.closest('.qstem, .qq, .qopt'), key);
+  paintHl(qi, mk.closest('.qstem, .qq, .qopt, [data-hk]'), key);
   toast('형광펜을 지웠어요');
 }, true);
 
@@ -1790,7 +1790,12 @@ function qCard(q) {
     why.innerHTML = '<span class="lead">' + mascot(good ? 't' : 'g', good ? { happy: 1 } : { sad: 1 }) +
       (good ? '맞았습니다' : '틀렸습니다') + ' · 정답 ' + esc(q.a) +
       (good && S.combo >= 2 ? ' · ' + S.combo + ' COMBO' : '') + '</span>';
-    why.innerHTML += '<div style="margin-top:6px">' + decorate(q.w || '', { act: act }) + '</div>';
+    var whyMain = el('div', 'whymain');
+    whyMain.style.marginTop = '6px';
+    whyMain.dataset.hk = 'why';
+    whyMain.innerHTML = decorate(q.w || '', { act: act });
+    why.appendChild(whyMain);
+    paintHl(q.i, whyMain, 'why');
     if (q.wo && Object.keys(q.wo).length) {
       var ul = el('ul');
       Object.keys(q.wo).sort().forEach(function (k) {
