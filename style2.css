@@ -644,6 +644,11 @@ body[data-mode="drill"] #editBtn{display:none!important}
 .drill-drawer .counts{margin:0;padding:2px 0 0}
 
 .suggest-fab{bottom:calc(166px + var(--safe-b) + var(--kb))}
+.hl-fab.near-sel,.suggest-fab.near-sel{
+  bottom:auto;right:auto;transform:none;z-index:48;
+  padding:7px 13px;font-size:13px;
+}
+.hl-fab.near-sel:active,.suggest-fab.near-sel:active{transform:scale(.96)}
 
 /* ══════════════════════════════════════════════════════════════
    상단 아이콘 (🔊 듣기 · 🙈 가리기 · 🎧 팟캐스트)

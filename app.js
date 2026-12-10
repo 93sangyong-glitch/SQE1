@@ -2218,8 +2218,50 @@ function updateSuggestFab() {
 }
 document.addEventListener('selectionchange', function () {
   clearTimeout(suggestTimer);
-  suggestTimer = setTimeout(function () { updateSuggestFab(); updateHlFab(); }, 110);
+  suggestTimer = setTimeout(function () { updateSuggestFab(); updateHlFab(); positionSelectionFabs(); }, 110);
 });
+
+function positionSelectionFabs() {
+  var hl = $('#hlBtn'), sg = $('#suggestBtn');
+  var showHl = hl && !hl.hidden, showSg = sg && !sg.hidden;
+  if (!showHl && !showSg) return;
+  var sel = window.getSelection ? window.getSelection() : null;
+  var range = (sel && sel.rangeCount) ? sel.getRangeAt(0) : S._hlRange;
+  if (!range) return;
+  var rect = range.getBoundingClientRect ? range.getBoundingClientRect() : null;
+  if ((!rect || (rect.width === 0 && rect.height === 0)) && range.getClientRects) {
+    var rects = range.getClientRects();
+    if (rects && rects.length) rect = rects[rects.length - 1];
+  }
+  if (!rect || (rect.width === 0 && rect.height === 0)) return;
+
+  var vw = window.innerWidth || 390;
+  var vh = window.innerHeight || 844;
+  var gap = 8;
+  var h = 36;
+  var top = rect.bottom + 10;
+  if (top + h > vh - 96) {
+    top = Math.max(58, rect.top - h - 12);
+  }
+  var wHl = showHl ? (hl.offsetWidth || 92) : 0;
+  var wSg = showSg ? (sg.offsetWidth || 102) : 0;
+  var totalW = wHl + wSg + (showHl && showSg ? gap : 0);
+  var cx = (rect.left + rect.right) / 2;
+  var left = Math.round(cx - totalW / 2);
+  if (left < 12) left = 12;
+  if (left + totalW > vw - 12) left = Math.max(12, vw - 12 - totalW);
+
+  if (showHl) {
+    hl.classList.add('near-sel');
+    hl.style.top = Math.round(top) + 'px';
+    hl.style.left = left + 'px';
+  }
+  if (showSg) {
+    sg.classList.add('near-sel');
+    sg.style.top = Math.round(top) + 'px';
+    sg.style.left = (showHl ? (left + wHl + gap) : left) + 'px';
+  }
+}
 
 /* 문제 지문·선지 위 선택 → 형광펜 버튼 */
 function updateHlFab() {
@@ -2243,7 +2285,12 @@ function updateHlFab() {
   btn.hidden = false;
 }
 document.addEventListener('touchend', function () {
-  setTimeout(function () { updateSuggestFab(); updateHlFab(); }, 80);
+  setTimeout(function () { updateSuggestFab(); updateHlFab(); positionSelectionFabs(); }, 80);
+}, { passive: true });
+window.addEventListener('scroll', function () {
+  if (($('#hlBtn') && !$('#hlBtn').hidden) || ($('#suggestBtn') && !$('#suggestBtn').hidden)) {
+    positionSelectionFabs();
+  }
 }, { passive: true });
 var hlBtnEl = $('#hlBtn');
 if (hlBtnEl) {
