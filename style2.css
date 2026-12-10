@@ -453,18 +453,25 @@ mark.hmk.rd.del{
   max-width:720px;margin:2px auto 0;padding:0 14px;
   display:flex;align-items:center;gap:7px;
 }
-.gpill.mk{padding:0 6px 0 4px}
+.gameline{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin:2px 0 6px;padding:4px 12px 4px 8px;height:34px;
+  border-radius:9999px;background:var(--bg-surface);border:1px solid var(--hairline);
+  box-shadow:var(--shadow-card);overflow-x:auto;scrollbar-width:none;
+}
+.gameline::-webkit-scrollbar{display:none}
+.gpill.mk{padding:0}
 .gpill.mk .pkl{width:24px;height:24px}
 .gameline[hidden]{display:none}
 .gpill{
-  display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;
-  border-radius:9999px;background:var(--bg-surface);box-shadow:var(--shadow-card);
-  font-family:var(--mono);font-size:10.6px;font-weight:600;color:var(--text-body);white-space:nowrap;
+  display:inline-flex;align-items:center;gap:4px;height:auto;padding:0;
+  border-radius:0;background:transparent;box-shadow:none;
+  font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text-body);white-space:nowrap;
 }
 .gpill b{font-weight:750;color:var(--text-primary)}
-.gpill .em{font-size:11px;line-height:1}
+.gpill .em{font-size:11.5px;line-height:1}
 .gpill.xp{color:var(--accent-ink)}
-.gbar{flex:0 0 52px;min-width:0;height:5px;border-radius:3px;background:var(--bg-subtle-2);overflow:hidden}
+.gbar{flex:1 1 48px;max-width:72px;min-width:32px;height:5px;border-radius:3px;background:var(--bg-subtle-2);overflow:hidden}
 .gbar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#F472B6,#EC4899);transition:width .35s var(--ease)}
 .gbar.full i{background:linear-gradient(90deg,#34D399,#0E9F6E)}
 
