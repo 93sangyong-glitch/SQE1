@@ -575,6 +575,14 @@ function renderRead() {
   toc.innerHTML = '';
   $('#crumb').textContent = d.s.length + '장';
 
+  if (d.tab === 'tab0') {
+    var ihero = el('div', 'sqe-intro-hero');
+    ihero.innerHTML = '<img class="sih-pal" src="c-d-orig.png" alt="ㄷ 피클 캐릭터">' +
+      '<div class="sih-eye"><span class="dot"></span>00 · 개관</div>' +
+      '<h2>SQE1 스튜디오</h2>' +
+      '<p>Solicitors Qualifying Examination 1 · FLK1 &amp; FLK2</p>';
+    wrap.appendChild(ihero);
+  }
   if (d.s.length > 1) {
     var hero = el('div', 'toc-hero');
     var HT = TABMAP[d.tab] || { n: d.tab, e: '', f: 0 };
