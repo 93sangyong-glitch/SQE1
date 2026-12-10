@@ -70,6 +70,7 @@ function api(path, opts) {
   });
 }
 function save(key, val, delay) {
+  syncTouch(key);                                   // ☁️ 바뀐 키 표시 → 1.5초 뒤 Gist로 합쳐 올린다
   if (S.kv) { if (val == null) delete S.kv[key]; else S.kv[key] = val; writeCache(); }
   // 서버가 없는 정적 호스팅에서는 기기 사본만 남긴다
   if (STATIC_HOST) { syncBadge(); return Promise.resolve(); }
@@ -183,7 +184,7 @@ function boot() {
 
   // ④ 동기화는 뒤에서 — 늦거나 실패해도 화면은 그대로 쓸 수 있다
   if (!STATIC_HOST) api('api/load').catch(function () { return {}; });
-  syncMine(false);
+  syncMine(false).then(syncBoot, syncBoot);
 }
 function syncMine(retried) {
   if (STATIC_HOST) { S.ready = true; syncBadge(); return Promise.resolve(); }
@@ -709,6 +710,7 @@ function posSave() {
   var all = posAll();
   all[S.tab] = { y: y, id: id, sec: S.sec || '', t: Date.now() };
   try { localStorage.setItem(PKEY, JSON.stringify(all)); } catch (e) {}
+  syncTouch('@pos', 6000);                        // ☁️ 읽은 위치도 다른 기기와 맞춘다
   if (y > 200) hideResume();
 }
 function hideResume() {
@@ -2366,6 +2368,7 @@ function segHTML(k, opts, cur) {
 }
 function openSettings() {
   var html = '';
+  html += syncSectionHtml();
   html += '<div class="set-sec"><div class="set-lab">글자 크기</div>' +
     segHTML('fs', [['15', '작게'], ['16.5', '보통'], ['18', '크게']], cfgGet('fs', '16.5')) + '</div>';
   html += '<div class="set-sec"><div class="set-lab">줄간격</div>' +
@@ -2394,6 +2397,8 @@ function openSettings() {
     '</div></div>';
   openSheet('⚙️ 읽기 설정', html);
   wireSettings();
+  syncWire();
+  syncStatusRefresh();
 }
 function wireSettings() {
   $$('#sheetBody .segset').forEach(function (seg) {
@@ -3178,7 +3183,7 @@ function addXp(n) {
   GAME.xp += n;
   var after = levelOf(GAME.xp);
   if (after.i > before) toast('🎉 Lv.' + (after.i + 1) + ' ' + after.cur.n + ' — 레벨 업!');
-  gameSaveQuiet();
+  gameSave();
   paintGame();
 }
 function gameQ(delta) {
@@ -3544,10 +3549,637 @@ function studyMascot() { return avatarSvg(null, { happy: 1 }); }
 var gbar = $('#gamebar');
 if (gbar) gbar.onclick = function () { openGameView(); };
 
+/* ═══ ☁️ 클라우드 자동 동기화 (비공개 GitHub Gist) ════════════════════════
+   피클 앱은 피클 서버(kv)에, 사파리 웹앱은 그 기기(localStorage)에 기록을 남긴다.
+   그래서 두 화면은 서로의 기록을 모른다 — 비공개 Gist 한 장을 가운데 두고
+   양쪽이 같은 파일을 읽어 '합친' 다음 다시 쓴다. 덮어쓰기가 아니라
+   최댓값·합집합으로 합치므로 어느 쪽에서 풀어도 기록이 사라지지 않는다.
+
+   토큰은 코드에 절대 넣지 않는다(이 저장소와 GitHub Pages는 공개다).
+   · 사파리 웹앱 → 이 기기의 localStorage['sqe1.sync_tok'] 에만 (기기 밖으로 나가지 않는다)
+   · 피클 앱    → 미니앱 서버(이 사람만 읽는 sqlite)에만 두고, 화면 저장값에는 남기지 않는다.
+                  이 미니앱은 '보기 전용 링크'가 켜져 있어 화면 저장값은 링크를 아는 사람에게 보인다.
+   피클 앱 화면은 바깥 인터넷에 닿을 수 없으므로(앱이 페이지의 fetch를 자기 서버로만 통과시킨다)
+   서버의 /api/sync 가 GitHub로 중계한다. 토큰은 그 요청에만 쓰고 서버도 저장하지 않는다.
+   ─────────────────────────────────────────────────────────────────────── */
+var SYNC_FILE = 'sqe1_sync.json';
+var SYNC_API = 'https://api.github.com';
+var SYNC_GIST_ID = '';          // 비워 둔다 — 처음 연결할 때 그 계정에 비공개 Gist를 새로 만든다
+var SYNC_BUDGET = 150000;       // 피클 미니앱 요청 한도(192KB) 안쪽으로
+var SYNC = {
+  mode: STATIC_HOST ? 'direct' : 'relay',
+  gid: '', hasTok: false, at: 0, busy: 0, again: 0, timer: 0, dirtyTimer: 0,
+  applying: 0, lastErr: '', skipped: []
+};
+var DIRTY = {};
+
+/* ── 바뀐 키 표시: 이 기기에서 마지막으로 바꾼 값이 다른 기기 사본에 지지 않게 ── */
+function syncDirtyLoad() {
+  try { DIRTY = JSON.parse(localStorage.getItem('sqe1.dirty') || '{}') || {}; }
+  catch (e) { DIRTY = {}; }
+  if (!DIRTY || typeof DIRTY !== 'object') DIRTY = {};
+}
+function syncDirtyFlush() {
+  clearTimeout(SYNC.dirtyTimer);
+  SYNC.dirtyTimer = setTimeout(function () {
+    try { localStorage.setItem('sqe1.dirty', JSON.stringify(DIRTY)); } catch (e) {}
+  }, 600);
+}
+function syncTouch(key, delay) {
+  if (SYNC.applying || !key) return;
+  DIRTY[key] = 1;
+  syncDirtyFlush();
+  syncSchedule(delay);
+}
+function syncSchedule(delay) {
+  if (!SYNC.hasTok || SYNC.applying) return;
+  clearTimeout(SYNC.timer);
+  SYNC.timer = setTimeout(function () {
+    syncPushOnce().catch(function (e) { SYNC.lastErr = e.message || String(e); syncStatusPaint(); });
+  }, delay || 1500);
+}
+
+/* ── 전송 ─────────────────────────────────────────────────────────────────
+   direct: 브라우저 → api.github.com  (사파리 웹앱: CORS 허용)
+   relay : 화면 → 미니앱 서버 /api/sync → api.github.com  (피클 앱)          */
+function syncGh(method, path, tok, body) {
+  var o = {
+    method: method || 'GET', cache: 'no-store',
+    headers: {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + tok,
+      'Content-Type': 'application/json'
+    }
+  };
+  if (body) o.body = JSON.stringify(body);
+  return fetch(SYNC_API + path, o).then(function (r) {
+    return r.text().then(function (t) {
+      var j = null;
+      try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+      if (r.ok) return j;
+      var msg = (j && j.message) || ('HTTP ' + r.status);
+      if (r.status === 401) msg = '토큰이 올바르지 않습니다 (401)';
+      else if (r.status === 403) msg = '토큰에 gist 권한이 없습니다 (403)';
+      else if (r.status === 404) msg = '동기화 공간을 찾을 수 없습니다 (404) — 동기화 코드를 확인해 주세요';
+      var err = new Error(msg); err.status = r.status;
+      throw err;
+    });
+  });
+}
+function syncTokLocal() {
+  try { return localStorage.getItem('sqe1.sync_tok') || ''; } catch (e) { return ''; }
+}
+function syncGidLocal() {
+  try { return localStorage.getItem('sqe1.sync_gid') || SYNC_GIST_ID || ''; } catch (e) { return SYNC_GIST_ID || ''; }
+}
+function syncGistData(j) {
+  var f = (j && j.files && j.files[SYNC_FILE]) || null;
+  var txt = (f && f.content) || '';
+  if (!txt) return {};
+  try { var d = JSON.parse(txt); return (d && typeof d === 'object') ? d : {}; }
+  catch (e) { return {}; }
+}
+function syncStartDoc() {
+  return {
+    v: 1, updatedAt: new Date().toISOString(),
+    game: {}, prog: {}, flags: {}, srs: {}, hl: {}, pos: {}
+  };
+}
+function syncDirect(action, o) {
+  o = o || {};
+  var tok = (o.tok != null) ? String(o.tok) : syncTokLocal();
+  var gid = (o.gid != null) ? String(o.gid) : syncGidLocal();
+  if (action === 'status') {
+    return Promise.resolve({
+      ok: true, linked: !!syncTokLocal(), gid: syncGidLocal(),
+      at: parseInt(cfgGet('sync_at', '0'), 10) || 0
+    });
+  }
+  if (action === 'disconnect') {
+    try { localStorage.removeItem('sqe1.sync_tok'); localStorage.removeItem('sqe1.sync_at'); } catch (e) {}
+    return Promise.resolve({ ok: true, gid: gid });
+  }
+  if (!tok.trim()) return Promise.reject(new Error('GitHub 토큰을 먼저 넣어 주세요'));
+  if (action === 'connect') {
+    return syncGh('GET', '/user', tok).then(function (u) {
+      gid = gid.trim();
+      if (gid) {
+        return syncGh('GET', '/gists/' + gid, tok).then(function (g) {
+          return { ok: true, gid: (g && g.id) || gid, login: (u && u.login) || '', created: false };
+        });
+      }
+      var files = {};
+      files[SYNC_FILE] = { content: JSON.stringify(syncStartDoc()) };
+      return syncGh('POST', '/gists', tok, {
+        description: 'SQE1 스튜디오 자동 동기화 (비공개)',
+        public: false,
+        files: files
+      }).then(function (g) {
+        if (!g || !g.id) throw new Error('비공개 Gist 주소를 받지 못했습니다');
+        return { ok: true, gid: g.id, login: (u && u.login) || '', created: true };
+      });
+    });
+  }
+  if (!gid.trim()) return Promise.reject(new Error('동기화 코드가 없습니다 — 먼저 연결해 주세요'));
+  if (action === 'pull') {
+    return syncGh('GET', '/gists/' + gid, tok).then(function (j) {
+      return { ok: true, gid: gid, at: Date.now(), data: syncGistData(j) };
+    });
+  }
+  if (action === 'push') {
+    var files = {};
+    files[SYNC_FILE] = { content: JSON.stringify(o.data || {}) };
+    return syncGh('PATCH', '/gists/' + gid, tok, { files: files }).then(function () {
+      cfgSet('sync_at', Date.now());
+      return { ok: true, gid: gid, at: Date.now() };
+    });
+  }
+  return Promise.reject(new Error('알 수 없는 동기화 요청입니다'));
+}
+function syncRelay(action, o) {
+  o = o || {};
+  var body = { action: action, gid: o.gid || '', tok: o.tok || '', data: o.data || null };
+  var opts = {
+    method: action === 'status' ? 'GET' : 'POST',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' }
+  };
+  if (action !== 'status') opts.body = JSON.stringify(body);
+  return fetch('api/sync', opts).then(function (r) {
+    return r.text().then(function (t) {
+      var j = null;
+      try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+      if (j && j.ok === true) return j;
+      throw new Error((j && j.error) || ('동기화 서버 응답 ' + r.status));
+    });
+  });
+}
+function syncCall(action, o) {
+  return SYNC.mode === 'direct' ? syncDirect(action, o) : syncRelay(action, o);
+}
+
+/* ── 병합: 양쪽 기록을 합친다(덮어쓰지 않는다) ───────────────────────────── */
+function syncJson(v) {
+  if (v == null) return null;
+  if (typeof v !== 'string') return v;
+  try { return JSON.parse(v); } catch (e) { return null; }
+}
+function syncWireVal(prefix, v) {
+  if (v == null) return null;
+  if (prefix === 'hl' || prefix === 'srs' || prefix === 'add') {
+    if (typeof v === 'string') return v;
+    try { return JSON.stringify(v); } catch (e) { return null; }
+  }
+  if (prefix === 'flag') return '1';
+  return String(v);
+}
+function syncPickVal(prefix, cur, wire) {
+  if (cur == null) return wire;
+  if (prefix === 'prog') {
+    /* 틀림(w)보다 맞힘(r)을 남긴다 — 다른 기기에서 맞힌 기록을 지우지 않는다 */
+    return (String(cur)[0] === 'w' && String(wire)[0] === 'r') ? wire : cur;
+  }
+  if (prefix === 'srs') {
+    var a = syncJson(cur), b = syncJson(wire);
+    if (!a) return wire;
+    if (!b) return cur;
+    if ((+b.reps || 0) > (+a.reps || 0)) return wire;
+    if ((+b.reps || 0) === (+a.reps || 0) && (+b.interval || 0) > (+a.interval || 0)) return wire;
+    return cur;
+  }
+  if (prefix === 'hl') {
+    var la = syncJson(cur) || [], lb = syncJson(wire) || [];
+    if (!Array.isArray(la) || !Array.isArray(lb)) return cur;
+    var seen = {}, out = [];
+    la.concat(lb).forEach(function (r) {
+      if (!r || !r.length) return;
+      var k = r[0] + '-' + r[1];
+      if (seen[k]) return;
+      seen[k] = 1; out.push([r[0], r[1]]);
+    });
+    out.sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; });
+    var s = JSON.stringify(out);
+    return s === JSON.stringify(la) ? cur : s;
+  }
+  if (prefix === 'add') {
+    var xa = syncJson(cur) || [], xb = syncJson(wire) || [];
+    if (!Array.isArray(xa) || !Array.isArray(xb)) return cur;
+    var s2 = {}, o2 = [];
+    xa.concat(xb).forEach(function (e) { var k = JSON.stringify(e); if (s2[k]) return; s2[k] = 1; o2.push(e); });
+    var t2 = JSON.stringify(o2);
+    return t2 === JSON.stringify(xa) ? cur : t2;
+  }
+  if (prefix === 'flag') return cur || wire;
+  /* 편집·메모·들여쓰기: 이 기기에서 바꾸지 않았으면(표시 없음) remote가 더 새것이다 */
+  return wire;
+}
+function syncMerge(remote, markDirty) {
+  if (!remote || typeof remote !== 'object') return 0;
+  var kv = S.kv || (S.kv = {}), n = 0;
+  SYNC.applying = 1;
+  try {
+    var rg = remote.game;
+    if (rg && typeof rg === 'object') {
+      /* XP · 레벨은 최댓값 */
+      var xp = Math.max(+GAME.xp || 0, +rg.xp || 0);
+      if (xp !== (+GAME.xp || 0)) { GAME.xp = xp; n++; }
+      /* 날짜별 {q, lines} 최댓값 */
+      if (rg.days && typeof rg.days === 'object') {
+        Object.keys(rg.days).forEach(function (d) {
+          var a = GAME.days[d] || { q: 0, lines: 0 }, b = rg.days[d] || {};
+          var q = Math.max(+a.q || 0, +b.q || 0), l = Math.max(+a.lines || 0, +b.lines || 0);
+          if (q !== (+a.q || 0) || l !== (+a.lines || 0)) { GAME.days[d] = { q: q, lines: l }; n++; }
+        });
+      }
+      /* 배지는 합집합, 최고 콤보는 최댓값 */
+      if (rg.badges && typeof rg.badges === 'object') {
+        Object.keys(rg.badges).forEach(function (k) {
+          if (rg.badges[k] && !GAME.badges[k]) { GAME.badges[k] = rg.badges[k]; n++; }
+        });
+      }
+      if (+rg.best > (+GAME.best || 0)) { GAME.best = +rg.best; n++; }
+      /* 이 버전에 없는 게임 항목(마스터리 stage·ok·seen, 연속일 보호 등)도 숫자는 최댓값으로 */
+      Object.keys(rg).forEach(function (k) {
+        if (k === 'xp' || k === 'days' || k === 'badges' || k === 'best') return;
+        var rv = rg[k];
+        if (typeof rv === 'number') { if (rv > (+GAME[k] || 0)) { GAME[k] = rv; n++; } return; }
+        if (!rv || typeof rv !== 'object' || Array.isArray(rv)) return;
+        GAME[k] = GAME[k] || {};
+        Object.keys(rv).forEach(function (id) {
+          var cur = GAME[k][id], b = rv[id];
+          if (cur == null) { GAME[k][id] = b; n++; return; }
+          if (typeof b === 'number') { if (b > (+cur || 0)) { GAME[k][id] = b; n++; } return; }
+          if (!b || typeof b !== 'object') return;
+          var o = {};
+          Object.keys(b).forEach(function (f) {
+            o[f] = (typeof b[f] === 'number' && typeof cur[f] === 'number') ? Math.max(b[f], cur[f])
+              : (cur[f] !== undefined ? cur[f] : b[f]);
+          });
+          Object.keys(cur).forEach(function (f) { if (o[f] === undefined) o[f] = cur[f]; });
+          if (JSON.stringify(o) !== JSON.stringify(cur)) { GAME[k][id] = o; n++; }
+        });
+      });
+      if (n) gameSaveQuiet();
+    }
+    /* 풀이 · 깃발 · 간격반복 · 형광펜 · 편집 · 메모 · 들여쓰기 · 삽입 줄 */
+    var MAP = [['prog', 'prog'], ['flags', 'flag'], ['srs', 'srs'], ['hl', 'hl'],
+               ['mn', 'mn'], ['ind', 'ind'], ['ed', 'ed'], ['add', 'add']];
+    MAP.forEach(function (m) {
+      var src = remote[m[0]];
+      if (!src || typeof src !== 'object') return;
+      Object.keys(src).forEach(function (id) {
+        var key = m[1] + ':' + id;
+        if (DIRTY[key]) return;                       // 이 기기에서 방금 바꾼 값이 이긴다
+        var wire = syncWireVal(m[1], src[id]);
+        if (wire == null) return;
+        var cur = (kv[key] == null) ? null : kv[key];
+        var pick = syncPickVal(m[1], cur, wire);
+        if (pick === cur) return;
+        kv[key] = pick; save(key, pick, 400); n++;
+        if (markDirty) { DIRTY[key] = 1; }
+      });
+    });
+    if (markDirty) syncDirtyFlush();
+    /* 과목별 읽은 위치 — 더 최근 것 */
+    if (remote.pos && typeof remote.pos === 'object') {
+      var all = posAll(), ch = 0;
+      Object.keys(remote.pos).forEach(function (t) {
+        var b = remote.pos[t];
+        if (!b || typeof b !== 'object') return;
+        var a = all[t];
+        if (!a || (+b.t || 0) > (+a.t || 0)) { all[t] = b; ch = 1; }
+      });
+      if (ch) { try { localStorage.setItem(PKEY, JSON.stringify(all)); } catch (e) {} n++; }
+    }
+  } finally {
+    SYNC.applying = 0;
+  }
+  if (n) { S.mine = bucket(kv); writeCache(); }
+  return n;
+}
+
+/* ── 올릴 사본 만들기: 중요한 것부터, 192KB 한도 안에서 ─────────────────── */
+function syncKvVal(prefix, v) {
+  if (prefix === 'hl' || prefix === 'srs' || prefix === 'add') return syncJson(v);
+  return v;
+}
+function syncGameOut() {
+  var o = {};
+  Object.keys(GAME).forEach(function (k) { if (k !== 'combo') o[k] = GAME[k]; });
+  o.xp = +GAME.xp || 0; o.days = GAME.days || {}; o.badges = GAME.badges || {}; o.best = +GAME.best || 0;
+  return o;
+}
+function syncPack() {
+  var out = { v: 1, updatedAt: new Date().toISOString(), game: syncGameOut(), pos: posAll() };
+  var size = JSON.stringify(out).length, skipped = [];
+  var PRI = [['prog', 'prog'], ['flag', 'flags'], ['srs', 'srs'], ['hl', 'hl'],
+             ['mn', 'mn'], ['ind', 'ind'], ['ed', 'ed'], ['add', 'add']];
+  PRI.forEach(function (p) {
+    var obj = {}, over = 0;
+    Object.keys(S.kv || {}).forEach(function (k) {
+      if (k.indexOf(p[0] + ':') !== 0) return;
+      var v = S.kv[k];
+      if (v == null) return;
+      var id = k.slice(p[0].length + 1), val = syncKvVal(p[0], v);
+      var cost = JSON.stringify(id).length + JSON.stringify(val).length + 2;
+      if (size + cost > SYNC_BUDGET) { over++; return; }
+      size += cost; obj[id] = val;
+    });
+    if (over) skipped.push(p[1]);
+    out[p[1]] = obj;
+  });
+  return { payload: out, skipped: skipped };
+}
+
+/* ── 당기고 올리기 ───────────────────────────────────────────────────────── */
+function syncMark(ts) {
+  SYNC.at = +ts || Date.now();
+  if (SYNC.mode === 'direct') cfgSet('sync_at', SYNC.at);
+}
+function syncPullOnce() {
+  return syncCall('pull').then(function (j) {
+    if (j.gid) SYNC.gid = j.gid;
+    var n = syncMerge(j.data, false);
+    syncMark(j.at);
+    return n;
+  });
+}
+function syncPushOnce() {
+  if (SYNC.busy) { SYNC.again = 1; return Promise.resolve(0); }
+  SYNC.busy = 1;
+  var changed = 0;
+  return syncPullOnce().then(function (n) {
+    changed = n;
+    var pk = syncPack();
+    SYNC.skipped = pk.skipped;
+    return syncCall('push', { data: pk.payload });
+  }).then(function (j) {
+    syncMark(j.at);
+    DIRTY = {}; syncDirtyFlush();
+    if (changed) {
+      paintGame();
+      if (typeof updateMini === 'function') updateMini();
+      if (S.mode === 'read' && !S.editing && typeof paintReadHl === 'function') paintReadHl();
+    }
+    return changed;
+  }).then(function (n) {
+    SYNC.busy = 0; syncStatusPaint();
+    if (SYNC.again) { SYNC.again = 0; syncSchedule(400); }
+    return n;
+  }, function (e) {
+    SYNC.busy = 0;
+    SYNC.lastErr = e.message || String(e);
+    syncStatusPaint();
+    throw e;
+  });
+}
+function syncBoot() {
+  syncDirtyLoad();
+  syncCall('status').then(function (j) {
+    SYNC.hasTok = !!j.linked;
+    SYNC.gid = j.gid || SYNC.gid;
+    SYNC.at = +j.at || SYNC.at;
+    syncStatusPaint();
+  }).catch(function () { return null; }).then(function () {
+    if (!SYNC.hasTok) return null;
+    if (Object.keys(DIRTY).length) return syncPushOnce();
+    return syncPullOnce().then(function (n) {
+      if (!n) return n;
+      paintGame();
+      if (typeof updateMini === 'function') updateMini();
+      if (!S.editing) {
+        if (S.mode === 'drill' && S.pool) renderDrill();
+        else if (S.mode === 'cards' && S.cards) renderCards();
+        else if (S.mode === 'read' && typeof paintReadHl === 'function') paintReadHl();
+      }
+      return n;
+    });
+  }).catch(function (e) { SYNC.lastErr = e.message || String(e); syncStatusPaint(); });
+}
+function syncRepaintView() {
+  paintGame();
+  if (typeof updateMini === 'function') updateMini();
+  if (typeof paintTopTools === 'function') paintTopTools();
+  if (S.editing) return;
+  if (S.mode === 'drill' && S.pool) renderDrill();
+  else if (S.mode === 'cards' && S.cards) renderCards();
+  else if (S.mode === 'read' && typeof paintReadHl === 'function') paintReadHl();
+}
+
+/* ── 설정 화면 ─────────────────────────────────────────────────────────── */
+function syncClock(ts) {
+  if (!ts) return '';
+  var d = new Date(+ts), now = new Date();
+  var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  if (d.toDateString() === now.toDateString()) return hm;
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+}
+function syncStatusText() {
+  if (!SYNC.hasTok) {
+    if (SYNC.lastErr) return '⚠️ 미연결 — ' + esc(SYNC.lastErr);
+    return '미연결 — GitHub 토큰(gist 권한)을 붙여 넣으면 웹앱·피클이 자동으로 맞춰집니다.';
+  }
+  var t = SYNC.at ? '마지막 동기화 ' + syncClock(SYNC.at) : '아직 동기화 전';
+  var where = SYNC.mode === 'relay' ? '피클 서버 경유' : '이 기기에서 직접';
+  var warn = SYNC.lastErr ? ' · ⚠️ ' + esc(SYNC.lastErr) : '';
+  var skip = SYNC.skipped.length ? ' · 큰 기록 일부는 다음 기회에' : '';
+  return '✅ 연결됨 · ' + t + ' (' + where + ')' + skip + warn;
+}
+function syncSectionHtml() {
+  var on = SYNC.hasTok;
+  return '<div class="set-sec sync-sec">' +
+    '<div class="set-lab">☁️ 클라우드 자동 동기화<span class="sync-tag">웹앱 ↔ 피클</span></div>' +
+    '<div id="syncStatus" class="sync-status">' + syncStatusText() + '</div>' +
+    '<div class="sync-row">' +
+      '<input id="syncTok" class="sync-in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' +
+        (on ? '새 토큰으로 바꾸기 (선택)' : 'GitHub 토큰 (gist 권한)') + '">' +
+      '<button class="sync-btn" data-a="synctok">' + (on ? '변경' : '연결') + '</button>' +
+    '</div>' +
+    '<div class="sync-row">' +
+      '<input id="syncGid" class="sync-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="동기화 코드 (다른 기기와 같게)" value="' + esc(SYNC.gid || '') + '">' +
+      '<button class="sync-btn" data-a="syncgid">적용</button>' +
+    '</div>' +
+    '<div class="set-acts sync-acts">' +
+      '<button class="set-act" data-a="syncnow"><span class="em">🔄</span>지금 동기화</button>' +
+      '<button class="set-act" data-a="synccopy"><span class="em">📤</span>기록 복사</button>' +
+      '<button class="set-act" data-a="syncpaste"><span class="em">📥</span>붙여넣기</button>' +
+      '<button class="set-act" data-a="syncoff"><span class="em">🔓</span>연결 해제</button>' +
+    '</div>' +
+    '<textarea id="syncIo" class="sync-io" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" hidden></textarea>' +
+    '<button class="sync-btn wide" id="syncIoApply" data-a="syncio" hidden>가져오기</button>' +
+    '<a class="sync-link" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=SQE1-Studio-Sync" target="_blank" rel="noopener">🔑 GitHub 토큰 발급 (gist 권한만 · 1회)</a>' +
+    '</div>';
+}
+function syncStatusPaint() {
+  var st = $('#syncStatus');
+  if (st) st.innerHTML = syncStatusText();
+  var b = $('#sheetBody [data-a="synctok"]');
+  if (b) b.textContent = SYNC.hasTok ? '변경' : '연결';
+  var g = $('#syncGid');
+  if (g && document.activeElement !== g) g.value = SYNC.gid || '';
+}
+function syncStatusRefresh() {
+  syncCall('status').then(function (j) {
+    SYNC.hasTok = !!j.linked;
+    SYNC.gid = j.gid || SYNC.gid;
+    SYNC.at = +j.at || SYNC.at;
+    if (SYNC.hasTok) SYNC.lastErr = '';
+    syncStatusPaint();
+  }).catch(function () {
+    SYNC.lastErr = (SYNC.mode === 'relay')
+      ? (SYNC.hasTok ? '동기화 서버에 닿지 않습니다 — 피클 앱으로 열어 주세요' : '이 화면에서는 피클 서버에 닿지 않습니다 (보기 전용 링크)')
+      : 'GitHub에 닿지 않습니다 — 연결을 확인해 주세요';
+    syncStatusPaint();
+  });
+}
+function syncRepaintSection() {
+  var sh = $('#sheet');
+  if (sh && !sh.hidden) openSettings();
+  else syncStatusPaint();
+}
+function syncNotify(msg, bad) {
+  if (typeof toast === 'function') toast(msg);
+  if (bad) SYNC.lastErr = msg;
+  syncStatusPaint();
+}
+function syncConnect(tok, gid, btn) {
+  tok = String(tok || '').trim(); gid = String(gid || '').trim();
+  if (!tok) {
+    syncNotify(SYNC.hasTok ? '바꿀 토큰을 입력해 주세요' : 'GitHub 토큰을 붙여 넣어 주세요');
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = '연결 중…'; }
+  syncCall('connect', { tok: tok, gid: gid }).then(function (j) {
+    SYNC.hasTok = true; SYNC.gid = j.gid || gid || SYNC.gid; SYNC.lastErr = '';
+    if (SYNC.mode === 'direct') {
+      try {
+        localStorage.setItem('sqe1.sync_tok', tok);
+        localStorage.setItem('sqe1.sync_gid', SYNC.gid || '');
+      } catch (e) {}
+    }
+    syncDirtyLoad();
+    return syncPushOnce().then(function () { return j; });
+  }).then(function (j) {
+    if (btn) { btn.disabled = false; btn.textContent = '변경'; }
+    syncNotify(j && j.created
+      ? '☁️ 비공개 동기화 공간을 만들었어요 — 동기화 코드 ' + SYNC.gid
+      : '☁️ 연결됐어요 — ' + (SYNC.gid ? '동기화 코드 ' + SYNC.gid : '자동 동기화 시작'));
+    syncRepaintSection();
+  }).catch(function (e) {
+    if (btn) { btn.disabled = false; btn.textContent = SYNC.hasTok ? '변경' : '연결'; }
+    SYNC.lastErr = e.message || String(e);
+    syncNotify('연결 실패 — ' + SYNC.lastErr, true);
+  });
+}
+function syncUseCode(gid, btn) {
+  gid = String(gid || '').trim();
+  if (!gid) { syncNotify('동기화 코드를 입력해 주세요'); return; }
+  SYNC.gid = gid;
+  if (SYNC.mode === 'direct') { try { localStorage.setItem('sqe1.sync_gid', gid); } catch (e) {} }
+  if (!SYNC.hasTok) { syncNotify('코드를 넣었어요 — 토큰을 함께 넣고 [연결]을 눌러 주세요'); syncStatusPaint(); return; }
+  syncCall('connect', { tok: '', gid: gid }).then(function (j) {
+    SYNC.gid = j.gid || gid; SYNC.lastErr = '';
+    return syncPullOnce().then(function (n) { if (n) syncRepaintView(); });
+  }).then(function () {
+    syncNotify('☁️ 동기화 코드를 맞췄어요');
+    syncRepaintSection();
+  }).catch(function (e) {
+    SYNC.lastErr = e.message || String(e);
+    syncNotify('코드 적용 실패 — ' + SYNC.lastErr, true);
+    syncRepaintSection();
+  });
+}
+function syncNow(btn) {
+  if (!SYNC.hasTok) { syncNotify('먼저 GitHub 토큰으로 연결해 주세요'); return; }
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="em">⏳</span>동기화 중…'; }
+  syncPushOnce().then(function (n) {
+    if (n) syncRepaintView();
+    syncNotify('☁️ 지금 동기화 완료' + (SYNC.skipped.length ? ' (큰 기록 일부는 다음에)' : ''));
+  }).catch(function (e) {
+    syncNotify('동기화 실패 — ' + (e.message || e), true);
+  }).then(function () {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<span class="em">🔄</span>지금 동기화'; }
+    syncStatusPaint();
+  });
+}
+function syncDisconnect() {
+  syncCall('disconnect').then(function () {
+    SYNC.hasTok = false; SYNC.at = 0; SYNC.lastErr = '';
+    DIRTY = {}; syncDirtyFlush();
+    try { localStorage.removeItem('sqe1.sync_tok'); localStorage.removeItem('sqe1.sync_at'); } catch (e) {}
+    syncNotify('☁️ 연결을 끊었어요 — 이 기기의 기록은 그대로 남습니다');
+    syncRepaintSection();
+  }).catch(function (e) {
+    syncNotify('해제 실패 — ' + (e.message || e), true);
+  });
+}
+function syncIoApply(on) {
+  var ap = $('#syncIoApply');
+  if (ap) ap.hidden = !on;
+}
+function syncCopyOut() {
+  var pk = syncPack(), io = $('#syncIo'), txt = JSON.stringify(pk.payload);
+  if (io) {
+    io.hidden = false; io.value = txt;
+    io.placeholder = '이 글자를 길게 눌러 모두 선택 → 복사';
+    try { io.focus(); io.select(); } catch (e) {}
+  }
+  syncIoApply(false);
+  syncNotify('📤 아래 칸의 글자를 길게 눌러 복사하세요 — 다른 기기의 [붙여넣기]에 넣으면 됩니다');
+}
+function syncPasteIn() {
+  var io = $('#syncIo');
+  if (!io) return;
+  io.hidden = false; io.value = ''; io.placeholder = '여기에 기록 JSON을 붙여넣고 [가져오기]를 누르세요';
+  try { io.focus(); } catch (e) {}
+  syncIoApply(true);
+  syncNotify('📥 붙여넣은 뒤 [가져오기]를 누르세요');
+}
+function syncApplyText() {
+  var io = $('#syncIo'), txt = io ? String(io.value || '').trim() : '';
+  if (!txt) { syncNotify('붙여넣은 기록이 없어요'); return; }
+  var data = null;
+  try { data = JSON.parse(txt); } catch (e) { data = null; }
+  if (!data || typeof data !== 'object') { syncNotify('기록 JSON을 읽지 못했어요'); return; }
+  var n = syncMerge(data, true);
+  if (n) syncRepaintView();
+  if (io) io.hidden = true;
+  syncIoApply(false);
+  SYNC.lastErr = '';
+  if (n) syncNotify('📥 기록을 가져왔어요 (' + n + '개 항목 합침)');
+  else syncNotify('📥 새로 합칠 기록이 없어요');
+  syncRepaintSection();
+}
+function syncWire() {
+  $$('#sheetBody [data-a^="sync"]').forEach(function (b) {
+    b.onclick = function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      var a = b.dataset.a;
+      var tokEl = $('#syncTok'), gidEl = $('#syncGid');
+      if (a === 'synctok') syncConnect(tokEl && tokEl.value, gidEl && gidEl.value, b);
+      else if (a === 'syncgid') syncUseCode(gidEl && gidEl.value, b);
+      else if (a === 'syncnow') syncNow(b);
+      else if (a === 'synccopy') syncCopyOut();
+      else if (a === 'syncpaste') syncPasteIn();
+      else if (a === 'syncio') syncApplyText();
+      else if (a === 'syncoff') syncDisconnect();
+    };
+  });
+  var io = $('#syncIo');
+  if (io) io.oninput = function () { /* 붙여넣는 글자는 그대로 둔다 */ };
+}
+
+
 window.__SQE_V6 = {
   mascot: mascot, applyCfg: applyCfg, gameInit: gameInit, paintGame: paintGame, studyMascot: studyMascot,
   openPods: openPods, ttsStart: ttsStart, openCheat: openCheat, openDelta: openDelta, openGame: openGameView, openGameView: openGameView, closeGameView: closeGameView,
   masteryOf: masteryOf, xpGain: xpGain, levelOf: levelOf, gameStreak: gameStreak, gameRebase: gameRebase, examInfo: examInfo, game: GAME
+};
+
+window.__SQE_SYNC = {
+  state: SYNC, pack: syncPack, merge: syncMerge, call: syncCall, push: syncPushOnce,
+  pull: syncPullOnce, connect: syncConnect, now: syncNow, direct: syncDirect,
+  touch: syncTouch, dirty: function () { return DIRTY; }, file: SYNC_FILE
 };
 
 window.__S = S;
