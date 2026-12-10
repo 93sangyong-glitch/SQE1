@@ -2177,11 +2177,27 @@ var suggestTimer = null;
 function updateSuggestFab() {
   var btn = $('#suggestBtn');
   if (!btn) return;
-  if (S.mode !== 'read' || S.editing) { btn.hidden = true; return; }
+  if ((S.mode !== 'read' && S.mode !== 'drill') || S.editing) { btn.hidden = true; return; }
   var sel = window.getSelection ? window.getSelection() : null;
   var txt = sel ? String(sel.toString() || '').replace(/\s+/g, ' ').trim() : '';
   if (txt.length < 2 || !sel.rangeCount) { btn.hidden = true; return; }
   var node = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+  var fnode = sel.focusNode && (sel.focusNode.nodeType === 1 ? sel.focusNode : sel.focusNode.parentElement);
+  if (S.mode === 'drill') {
+    var qc = (node && node.closest && node.closest('.qcard')) || (fnode && fnode.closest && fnode.closest('.qcard'));
+    if (!qc) { btn.hidden = true; return; }
+    var q = (S.pool && S.pool[S.qi]) ? S.pool[S.qi] : null;
+    S._pendingSuggest = {
+      tab: q ? q.t : S.tab,
+      subj: (q && TABMAP[q.t]) ? TABMAP[q.t].n : (TABMAP[S.tab] ? TABMAP[S.tab].n : S.tab),
+      sec: '문제 ' + (q ? q.i : ''),
+      id: q ? ('문제 ' + q.i) : '',
+      text: txt.slice(0, 500),
+      ts: Date.now()
+    };
+    btn.hidden = false;
+    return;
+  }
   if (!node || !node.closest || !node.closest('#view')) { btn.hidden = true; return; }
   var lt = node.closest('[data-id]') || node.closest('[data-bid]');
   var lineId = lt ? (lt.dataset.id || lt.dataset.bid || '') : '';
@@ -2222,7 +2238,7 @@ function updateHlFab() {
   btn.hidden = false;
 }
 document.addEventListener('touchend', function () {
-  setTimeout(updateHlFab, 80);
+  setTimeout(function () { updateSuggestFab(); updateHlFab(); }, 80);
 }, { passive: true });
 var hlBtnEl = $('#hlBtn');
 if (hlBtnEl) {
