@@ -284,10 +284,16 @@ html.blind strong.hl{
 html.blind strong.hl.revealed,html.blind strong.hl.revealed *{color:var(--blue)!important}
 html.blind strong.hl.revealed{background:none;box-shadow:none}
 
-/* ── 읽기 모드 형광펜 ─────────────────────────────────────── */
-mark.hmk.rd{
-  background:linear-gradient(180deg,transparent 6%,var(--hl) 6%,var(--hl) 94%,transparent 94%);
-  color:inherit;padding:0 .5px;border-radius:2px;cursor:pointer;
+/* ── 읽기 모드 형광펜 & 영문 병기 수평 정렬 ───────────────── */
+.eg{
+  vertical-align:baseline!important;
+  position:relative;
+  top:-.32em;
+}
+h2.st .eg,h3.sh .eg,h4.sh .eg{position:static;top:auto}
+mark.hmk,mark.hmk.rd{
+  background:linear-gradient(180deg,transparent 10%,var(--hl) 10%,var(--hl) 92%,transparent 92%);
+  color:inherit;padding:1px .5px;border-radius:2px;cursor:pointer;
   -webkit-box-decoration-break:clone;box-decoration-break:clone;
   transition:background 160ms linear,box-shadow 160ms linear;
 }
