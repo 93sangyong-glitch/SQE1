@@ -1062,6 +1062,9 @@ function showBar(kind) {
   tools.appendChild(btn('함정', function () { fmt('kw'); }, '함정·부정 표시'));
   tools.appendChild(btn('x²', function () { fmt('eg'); }));
   tools.appendChild(sep());
+  tools.appendChild(btn('△', function () { insertSym('△ '); }, '세모 표시 넣기'));
+  tools.appendChild(btn('①', function () { insertCircled(); }, '원문자(①②③…) 넣기'));
+  tools.appendChild(sep());
   tools.appendChild(btn('→', function () { indent(1); }, '하위 불릿'));
   tools.appendChild(btn('←', function () { indent(-1); }, '상위 불릿'));
   tools.appendChild(sep());
@@ -1186,6 +1189,44 @@ function cleanEditable(node) {
   c.removeAttribute('contenteditable');
   c.normalize();
   return c.innerHTML.trim();
+}
+function insertSym(txt) {
+  if (!S.sel) return;
+  S.sel.focus();
+  var ok = false;
+  try { ok = document.execCommand('insertText', false, txt); } catch (e) {}
+  if (!ok) {
+    var sel = getSelection();
+    if (sel.rangeCount) {
+      var r = sel.getRangeAt(0);
+      r.deleteContents();
+      var tn = document.createTextNode(txt);
+      r.insertNode(tn);
+      r.setStartAfter(tn);
+      r.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    }
+  }
+  saveLine(S.sel);
+}
+function insertCircled() {
+  if (!S.sel) return;
+  var syms = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+  var maxIdx = -1;
+  var card = S.sel.closest('.card') || S.sel.parentElement;
+  if (card) {
+    var lis = $$('.li[data-id]', card);
+    for (var i = 0; i < lis.length; i++) {
+      var t = lis[i].textContent || '';
+      for (var j = syms.length - 1; j >= 0; j--) {
+        if (t.indexOf(syms[j]) >= 0 && j > maxIdx) { maxIdx = j; break; }
+      }
+      if (lis[i] === S.sel) break;
+    }
+  }
+  var next = syms[(maxIdx + 1) % syms.length];
+  insertSym(next + ' ');
 }
 function splitLine() {
   if (!S.sel) return;
