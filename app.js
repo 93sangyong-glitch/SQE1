@@ -3197,17 +3197,18 @@ function dailyGoal() {
   return { q: r.q, lines: r.lines, p: Math.max(pq, pl), done: pq >= 1 || pl >= 1 };
 }
 function paintGame() {
+  var gb = $('#gameBtn');
+  if (gb) {
+    var lv = levelOf(GAME.xp);
+    gb.innerHTML = studyMascot() + '<span class="gbtn-lv">Lv.' + (lv.i + 1) + '</span>';
+    if (!gb._wired) {
+      gb._wired = 1;
+      gb.onclick = function () { openGameView(); };
+    }
+  }
   var el = $('#gamebar');
   if (!el) return;
-  if (S.mode !== 'read' && S.mode !== 'drill') { el.hidden = true; return; }
-  el.hidden = false;
-  var g = dailyGoal(), st = gameStreak(), lv = levelOf(GAME.xp);
-  el.innerHTML =
-    '<span class="gpill mk" aria-hidden="true">' + studyMascot() + '</span>' +
-    '<span class="gpill"><span class="em">🔥</span><b>' + st + '일</b></span>' +
-    '<span class="gbar' + (g.done ? ' full' : '') + '"><i style="width:' + Math.round(g.p * 100) + '%"></i></span>' +
-    '<span class="gpill">' + (g.done ? '오늘 목표 완료' : '오늘 ' + g.q + '/10') + '</span>' +
-    '<span class="gpill xp">⚡' + num(GAME.xp) + '·Lv.' + (lv.i + 1) + '</span>';
+  el.hidden = true;
 }
 function trackLines() {
   if (S.mode !== 'read' || !S.data) return;

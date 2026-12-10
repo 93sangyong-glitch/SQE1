@@ -541,12 +541,15 @@ body.bars2 .ttsbar{bottom:calc(72px + var(--safe-b) + var(--kb))}
 .hl-fab{bottom:calc(126px + var(--safe-b) + var(--kb))}
 body.baron .hl-fab{bottom:calc(214px + var(--safe-b) + var(--kb))}
 
+#gamebar{display:none!important}
+.gbtn{position:relative;width:auto!important;min-width:34px;padding:0 5px!important;gap:3px}
+.gbtn .pkl{width:22px;height:22px}
+.gbtn-lv{font-family:var(--mono);font-size:9.8px;font-weight:800;color:var(--accent-ink);letter-spacing:-.02em}
 /* ── 문제 모드 전용 슬림 레이아웃 ────────────────────────── */
 body[data-mode="drill"] #subjRail,
-body[data-mode="drill"] #gameBar,
-body[data-mode="drill"] #ttsBtn,
-body[data-mode="drill"] #blindBtn,
-body[data-mode="drill"] #podBtn,
+body[data-mode="drill"] #ttsTopBtn,
+body[data-mode="drill"] #blindTopBtn,
+body[data-mode="drill"] #podTopBtn,
 body[data-mode="drill"] #editBtn{display:none!important}
 .drill-head{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
