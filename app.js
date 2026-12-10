@@ -3645,6 +3645,22 @@ function syncStartDoc() {
     game: {}, prog: {}, flags: {}, srs: {}, hl: {}, pos: {}
   };
 }
+function syncFindGist(tok) {
+  /* 같은 계정에 이미 만들어 둔 동기화 Gist가 있으면 그걸 이어 쓴다(다른 기기에서 코드를 옮겨 적지 않도록) */
+  return syncGh('GET', '/gists?per_page=100', tok).then(function (list) {
+    if (!Array.isArray(list)) return '';
+    var hit = '', best = 0;
+    list.forEach(function (g) {
+      if (!g || !g.id) return;
+      var hasFile = !!(g.files && g.files[SYNC_FILE]);
+      var marked = String(g.description || '').indexOf('SQE1') >= 0;
+      if (!hasFile && !marked) return;
+      var t = Date.parse(g.updated_at || g.created_at || '') || 0;
+      if (t >= best) { best = t; hit = g.id; }
+    });
+    return hit;
+  }).catch(function () { return ''; });
+}
 function syncDirect(action, o) {
   o = o || {};
   var tok = (o.tok != null) ? String(o.tok) : syncTokLocal();
@@ -3661,22 +3677,30 @@ function syncDirect(action, o) {
   }
   if (!tok.trim()) return Promise.reject(new Error('GitHub 토큰을 먼저 넣어 주세요'));
   if (action === 'connect') {
+    gid = gid.trim();
     return syncGh('GET', '/user', tok).then(function (u) {
-      gid = gid.trim();
+      var login = (u && u.login) || '';
       if (gid) {
         return syncGh('GET', '/gists/' + gid, tok).then(function (g) {
-          return { ok: true, gid: (g && g.id) || gid, login: (u && u.login) || '', created: false };
+          return { ok: true, gid: (g && g.id) || gid, login: login, created: false };
         });
       }
-      var files = {};
-      files[SYNC_FILE] = { content: JSON.stringify(syncStartDoc()) };
-      return syncGh('POST', '/gists', tok, {
-        description: 'SQE1 스튜디오 자동 동기화 (비공개)',
-        public: false,
-        files: files
-      }).then(function (g) {
-        if (!g || !g.id) throw new Error('비공개 Gist 주소를 받지 못했습니다');
-        return { ok: true, gid: g.id, login: (u && u.login) || '', created: true };
+      return syncFindGist(tok).then(function (found) {
+        if (found) {
+          return syncGh('GET', '/gists/' + found, tok).then(function (g) {
+            return { ok: true, gid: (g && g.id) || found, login: login, created: false };
+          });
+        }
+        var files = {};
+        files[SYNC_FILE] = { content: JSON.stringify(syncStartDoc()) };
+        return syncGh('POST', '/gists', tok, {
+          description: 'SQE1 스튜디오 자동 동기화 (비공개)',
+          public: false,
+          files: files
+        }).then(function (g) {
+          if (!g || !g.id) throw new Error('비공개 Gist 주소를 받지 못했습니다');
+          return { ok: true, gid: g.id, login: login, created: true };
+        });
       });
     });
   }
