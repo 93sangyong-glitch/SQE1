@@ -537,6 +537,7 @@ mark.hmk.rd.del{
 body.bars2 .podbar{bottom:calc(140px + var(--safe-b) + var(--kb))}
 body.bars2 .ttsbar{bottom:calc(72px + var(--safe-b) + var(--kb))}
 
+.qstem,.qq,.qcard [data-hk],.qans{-webkit-user-select:text;user-select:text}
 /* 선택 도구 두 개가 겹치지 않게 — 형광펜은 수정 제안 위에 */
 .hl-fab{bottom:calc(126px + var(--safe-b) + var(--kb))}
 body.baron .hl-fab{bottom:calc(214px + var(--safe-b) + var(--kb))}

@@ -1584,8 +1584,9 @@ function paintHl(qi, host, key) {
 }
 function hlFromSelection() {
   var sel = window.getSelection ? window.getSelection() : null;
-  if (!sel || !sel.rangeCount || sel.isCollapsed) return false;
-  var range = sel.getRangeAt(0);
+  var range = (sel && sel.rangeCount && !sel.isCollapsed) ? sel.getRangeAt(0) : S._hlRange;
+  if (!range || range.collapsed) return false;
+  S._hlRange = null;
   var sc = range.startContainer, ec = range.endContainer;
   var sEl = sc.nodeType === 3 ? sc.parentElement : sc;
   var eEl = ec.nodeType === 3 ? ec.parentElement : ec;
@@ -2174,10 +2175,14 @@ function updateHlFab() {
     btn.hidden = !(pick.closest('#view .lt[data-id]')) || S.editing;
     return;
   }
-  if (!pick.closest('.qcard [data-hk]') && !pick.closest('.qbody')) { btn.hidden = true; return; }
-  if (node && node.closest && node.closest('mark.hmk') && (!fnode || fnode === node)) { btn.hidden = true; return; }
+  if (!pick.closest('.qcard [data-hk]') && !pick.closest('.qbody')) { btn.hidden = true; S._hlRange = null; return; }
+  if (node && node.closest && node.closest('mark.hmk') && (!fnode || fnode === node)) { btn.hidden = true; S._hlRange = null; return; }
+  try { S._hlRange = sel.getRangeAt(0).cloneRange(); } catch (e) {}
   btn.hidden = false;
 }
+document.addEventListener('touchend', function () {
+  setTimeout(updateHlFab, 80);
+}, { passive: true });
 var hlBtnEl = $('#hlBtn');
 if (hlBtnEl) {
   hlBtnEl.addEventListener('pointerdown', function (e) { e.preventDefault(); });
