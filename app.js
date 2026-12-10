@@ -4473,4 +4473,33 @@ window.__SQE_SYNC = {
 window.__S = S;
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
+
+/* PC Ctrl/Cmd + 마우스 휠 확대·축소 */
+(function () {
+  var ZK = 'sqe.pcZoom', z = 1, zt = null, zp = null;
+  try { var v = parseFloat(localStorage.getItem(ZK)); if (v >= 0.65 && v <= 1.8) z = v; } catch (e) {}
+  function showPill(pct) {
+    if (!zp) {
+      zp = document.createElement('div');
+      zp.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:9999;padding:5px 10px;border-radius:999px;background:rgba(17,24,39,.84);color:#fff;font-size:12px;font-weight:700;pointer-events:none;transition:opacity .18s;font-variant-numeric:tabular-nums';
+      document.body.appendChild(zp);
+    }
+    zp.textContent = pct + '%';
+    zp.style.opacity = '1';
+    clearTimeout(zt);
+    zt = setTimeout(function () { if (zp) zp.style.opacity = '0'; }, 900);
+  }
+  function applyZ(v, show) {
+    z = Math.min(1.8, Math.max(0.65, Math.round(v * 20) / 20));
+    document.documentElement.style.zoom = String(z);
+    try { localStorage.setItem(ZK, String(z)); } catch (e) {}
+    if (show) showPill(Math.round(z * 100));
+  }
+  if (z !== 1 && window.innerWidth >= 760) applyZ(z, false);
+  window.addEventListener('wheel', function (e) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    applyZ(z + (e.deltaY < 0 ? 0.05 : -0.05), true);
+  }, { passive: false });
+})();
 })();
