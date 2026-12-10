@@ -2355,26 +2355,51 @@ function hlReadFromSelection() {
   toast('형광펜 — 다시 누르면 지울 수 있어요');
   return true;
 }
+var _hlDelTarget = null, _hlDelTimer = null;
+function clearHlDel() {
+  if (_hlDelTimer) { clearTimeout(_hlDelTimer); _hlDelTimer = null; }
+  _hlDelTarget = null;
+  $$('mark.hmk.rd.del').forEach(function (m) { m.classList.remove('del'); });
+  var b = $('#hlDelBtn'); if (b) b.hidden = true;
+}
+var hlDelEl = $('#hlDelBtn');
+if (hlDelEl) {
+  hlDelEl.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+  hlDelEl.onclick = function (e) {
+    e.preventDefault(); e.stopPropagation();
+    if (!_hlDelTarget) return;
+    var id = _hlDelTarget.id, ri = _hlDelTarget.ri;
+    var list = hlOf(id).slice();
+    if (list[ri]) {
+      list.splice(ri, 1);
+      if (list.length) S.mine.hl[id] = list; else delete S.mine.hl[id];
+      save('hl:' + id, list.length ? JSON.stringify(list) : null, 200);
+      var host = $('.lt[data-id="' + id + '"]');
+      paintRanges(host, list, id);
+      toast('형광펜을 지웠어요');
+    }
+    clearHlDel();
+  };
+}
 document.addEventListener('click', function (ev) {
   var mk = ev.target && ev.target.closest ? ev.target.closest('mark.hmk.rd') : null;
-  if (!mk) return;
+  if (!mk) {
+    if (_hlDelTarget && !(ev.target && ev.target.closest && ev.target.closest('#hlDelBtn'))) clearHlDel();
+    return;
+  }
   ev.preventDefault();
   ev.stopPropagation();
   var id = mk.dataset.hid, ri = +mk.dataset.hr;
-  var list = hlOf(id).slice();
-  if (!list[ri]) return;
-  if (!mk.classList.contains('del')) {
-    $$('mark.hmk.rd.del').forEach(function (m) { m.classList.remove('del'); });
-    mk.classList.add('del');
-    toast('한 번 더 누르면 형광펜이 지워져요');
+  if (!hlOf(id)[ri]) return;
+  if (_hlDelTarget && _hlDelTarget.id === id && _hlDelTarget.ri === ri) {
+    clearHlDel();
     return;
   }
-  list.splice(ri, 1);
-  if (list.length) S.mine.hl[id] = list; else delete S.mine.hl[id];
-  save('hl:' + id, list.length ? JSON.stringify(list) : null, 200);
-  var host = $('.lt[data-id="' + id + '"]');
-  paintRanges(host, list, id);
-  toast('형광펜을 지웠어요');
+  clearHlDel();
+  _hlDelTarget = { id: id, ri: ri };
+  $$('mark.hmk.rd[data-hid="' + id + '"][data-hr="' + ri + '"]').forEach(function (m) { m.classList.add('del'); });
+  var b = $('#hlDelBtn'); if (b) b.hidden = false;
+  _hlDelTimer = setTimeout(clearHlDel, 3500);
 }, true);
 
 /* ── 숫자 · 기한 접기 + 전 과목 치트시트 ───────────────────── */
