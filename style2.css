@@ -191,9 +191,9 @@ html.al-left .qstem,html.al-left .qq{text-align:left}
 .toc-hero,.resume{display:none!important}
 /* ── 장 · 절 위계: 장만 피클 화이트 카드 · 중/소제목은 본문(16.5px)보다 크고 여유 있게 ──── */
 h2.st{
-  display:block;margin:28px 0 20px;padding:14px 18px 18px;border:0;border-radius:20px;
+  display:block;margin:28px 0 20px;padding:15px 18px 19px;border:0;border-radius:20px;
   background:var(--bg-surface);box-shadow:var(--shadow-card);
-  text-align:center;font-size:22.5px;font-weight:850;line-height:1.25;letter-spacing:-.035em;
+  text-align:center;font-size:23px;font-weight:850;line-height:1.25;letter-spacing:-.035em;
   color:var(--text-primary);scroll-margin-top:calc(84px + var(--safe-t));
 }
 .sec:first-of-type h2.st{margin-top:10px}
@@ -211,9 +211,9 @@ h2.st .eg{
 }
 
 h3.sh{
-  display:block;width:100%;margin:26px 0 16px;padding:12px 18px 16px;border:0;
+  display:block;width:100%;margin:26px 0 16px;padding:13px 18px 17px;border:0;
   border-radius:18px;background:var(--bg-surface);box-shadow:var(--shadow-card);text-align:center;
-  font-size:19.5px;font-weight:800;line-height:1.25;letter-spacing:-.025em;color:var(--text-primary);
+  font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-.025em;color:var(--text-primary);
   scroll-margin-top:calc(86px + var(--safe-t));
 }
 h3.sh:before,h3.sh:after{display:none}
@@ -222,9 +222,9 @@ h3.sh .eg{
   font-size:12px;font-weight:500;letter-spacing:.01em;color:var(--text-muted);opacity:.74;vertical-align:baseline;
 }
 h4.sh{
-  display:block;width:100%;margin:20px 0 14px;padding:10px 18px 14px;border:0;border-radius:16px;
+  display:block;width:100%;margin:18px 0 13px;padding:9px 16px 12px;border:0;border-radius:15px;
   background:var(--bg-surface);box-shadow:var(--shadow-card);text-align:center;
-  font-size:17.5px;font-weight:760;line-height:1.26;letter-spacing:-.02em;color:var(--text-primary);
+  font-size:16.5px;font-weight:750;line-height:1.26;letter-spacing:-.02em;color:var(--text-primary);
   scroll-margin-top:calc(86px + var(--safe-t));
 }
 h4.sh .eg{
@@ -506,8 +506,9 @@ mark.hmk.rd.del{
 
 /* ── 좁은 화면 보정 ───────────────────────────────────────── */
 @media (max-width:400px){
-  h2.st{font-size:17.6px}
-  h3.sh{font-size:15.9px}
+  h2.st{font-size:21.5px}
+  h3.sh{font-size:19px}
+  h4.sh{font-size:16.2px}
   .podbar,.ttsbar{bottom:calc(72px + var(--safe-b) + var(--kb))}
 }
 @media (min-width:1000px){
