@@ -1593,9 +1593,34 @@ document.addEventListener('click', function (ev) {
   toast('형광펜을 지웠어요');
 }, true);
 
-/* 해설 → 관련 본문(노트)으로 이동 */
+/* 해설 → 관련 본문(노트)의 정확한 하위목차까지 이동 */
+function findSubHeading(secNode, subL, subN) {
+  if (!secNode) return null;
+  var h3Target = null;
+  if (subL) {
+    var re3 = new RegExp('^' + subL + '(?:\\.|\\s|$)');
+    var h3s = $$('h3.sh', secNode);
+    for (var i = 0; i < h3s.length; i++) {
+      if (re3.test((h3s[i].textContent || '').trim())) { h3Target = h3s[i]; break; }
+    }
+  }
+  if (!subN) return h3Target;
+  var re4 = new RegExp('^' + subN + '(?:\\.|\\s|$)');
+  var startEl = h3Target || secNode.firstElementChild;
+  for (var cur = h3Target ? h3Target.nextElementSibling : startEl; cur; cur = cur.nextElementSibling) {
+    if (h3Target && cur.matches && cur.matches('h3.sh')) break;
+    if (cur.matches && cur.matches('h4.sh') && re4.test((cur.textContent || '').trim())) return cur;
+    var inner = cur.querySelectorAll ? cur.querySelectorAll('h4.sh') : [];
+    for (var j = 0; j < inner.length; j++) {
+      if (re4.test((inner[j].textContent || '').trim())) return inner[j];
+    }
+  }
+  return h3Target;
+}
 function gotoNote(q) {
-  var roman = qRoman(q);
+  var m = String((q && q.ol) || '').match(/(?:^|›\s*)([IVX]+)(?:\.([A-Z]))?(?:\.(\d+))?/);
+  var roman = (m && m[1]) || qRoman(q);
+  var subL = m && m[2], subN = m && m[3];
   var tab = q.t;
   hideResume();
   setMode('read');
@@ -1608,9 +1633,12 @@ function gotoNote(q) {
     });
     var node = sec && document.getElementById('sec-' + sec.id);
     if (node) {
-      node.scrollIntoView({ block: 'start' });
+      var sub = findSubHeading(node, subL, subN);
+      var target = sub || node;
+      target.scrollIntoView({ block: 'start' });
       hideResume();
-      toast(roman + '. ' + secT + ' — 본문으로 이동했어요');
+      var label = sub ? (q.ol || (roman + '.' + (subL || '') + (subN ? '.' + subN : ''))) : (roman + '. ' + secT);
+      toast(label + ' — 본문으로 이동했어요');
     } else window.scrollTo(0, 0);
   }).catch(function () {});
 }
@@ -1782,22 +1810,7 @@ function qCard(q) {
   wrap.appendChild(actBar);
   return wrap;
 }
-function gotoOutline(q) {
-  var m = String(q.ol || '').match(/^([IVX]+)\./);
-  var tab = q.t;
-  setMode('read');
-  openTab(tab).then(function () {
-    if (!m || !S.data) return;
-    var sec = S.data.s.filter(function (s) {
-      return strip(s.te).indexOf(m[1] + '.') === 0 || strip(s.t).indexOf(m[1] + '.') === 0;
-    })[0];
-    if (sec) {
-      var node = document.getElementById('sec-' + sec.id);
-      if (node) node.scrollIntoView({ block: 'start' });
-    }
-    hideResume();
-  });
-}
+function gotoOutline(q) { gotoNote(q); }
 
 /* ------------------------------------------------------------------ question bank (tab15) */
 function openQuestionBank() {
