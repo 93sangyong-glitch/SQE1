@@ -946,10 +946,18 @@ function showGloss(idx) {
   var row = S.gloss && S.gloss.g[idx];
   if (!row) return;
   var lines = String(row[1] || '').split('\n');
-  var html = '<div class="term">' + esc(lines[0]) + '</div>';
+  var first = lines[0] || '';
+  var m = first.match(/^([^:：]{1,80})[:：]\s*(.+)$/);
+  var html = '';
+  if (m) {
+    html += '<div class="term g-head">' + esc(m[1].trim()) + '</div>';
+    html += '<p class="def g-lead">' + esc(m[2].trim()) + '</p>';
+  } else {
+    html += '<p class="def g-lead">' + esc(first) + '</p>';
+  }
   var rest = lines.slice(1).filter(function (x) { return x.trim(); });
-  if (rest.length) html += '<ol>' + rest.map(function (x) { return '<li>' + esc(x.replace(/^[①②③④⑤⑥⑦⑧⑨⑩]\s*/, '')) + '</li>'; }).join('') + '</ol>';
-  openSheet('용어 풀이', html);
+  if (rest.length) html += '<ol class="g-list">' + rest.map(function (x) { return '<li>' + esc(x.replace(/^[①②③④⑤⑥⑦⑧⑨⑩]\s*/, '')) + '</li>'; }).join('') + '</ol>';
+  openSheet('<span class="g-badge">📖 용어 풀이</span>', html);
 }
 function showStatute(key, shown) {
   var e = statEntry(key);

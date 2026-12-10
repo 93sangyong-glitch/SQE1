@@ -284,6 +284,33 @@ html.blind strong.hl{
 html.blind strong.hl.revealed,html.blind strong.hl.revealed *{color:var(--blue)!important}
 html.blind strong.hl.revealed{background:none;box-shadow:none}
 
+/* ── 용어 풀이 팝업 에디토리얼 디자인 ──────────────────────── */
+.sheet-card{padding-bottom:14px}
+.sheet-head{padding:14px 16px 10px;border-bottom:.5px solid var(--hairline)}
+.sheet-body{padding:12px 18px 6px}
+.g-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:9999px;
+  background:var(--accent-tint);color:var(--accent-ink);
+  font-size:11.5px;font-weight:700;letter-spacing:-.01em;
+}
+.sheet-body .term.g-head{
+  font-size:17px;font-weight:750;letter-spacing:-.022em;line-height:1.38;
+  color:var(--text-primary);margin:0 0 8px;
+}
+.sheet-body p.def.g-lead{
+  font-size:14.4px;line-height:1.72;font-weight:420;
+  color:var(--text-body);margin:0;
+}
+.sheet-body ol.g-list{
+  margin:10px 0 2px;padding:10px 12px 10px 26px;
+  background:var(--bg-subtle);border-radius:14px;border:.5px solid var(--hairline);
+}
+.sheet-body ol.g-list li{
+  margin:5px 0;font-size:13.6px;line-height:1.64;font-weight:420;color:var(--text-body);
+}
+.sheet-body ol.g-list li::marker{color:var(--accent-ink);font-weight:700}
+
 /* ── 읽기 모드 형광펜 & 영문 병기 수평 정렬 ───────────────── */
 .eg{
   vertical-align:baseline!important;
