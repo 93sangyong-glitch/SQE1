@@ -411,6 +411,8 @@ function setMode(m) {
   S.mode = m;
   document.body.dataset.mode = m;
   localStorage.setItem('sqe1.mode', m);
+  if (m !== 'read') { S._backFromNote = null; if (typeof closeFindBar === 'function') closeFindBar(); }
+  updateBackToQBtn();
   paintModes();
   if (m === 'read') { S.resumeTab = S.tab; if (S.data && S.tab !== 'tab15') renderRead(); else openTab(S.tab); }
   else if (m === 'drill') openDrill();
@@ -1695,13 +1697,41 @@ function findSubHeading(secNode, subL, subN) {
   }
   return h3Target;
 }
+function updateBackToQBtn() {
+  var btn = $('#backToQBtn');
+  if (!btn) return;
+  var b = S._backFromNote;
+  if (S.mode !== 'read' || !b) { btn.hidden = true; return; }
+  btn.textContent = '← 문제 ' + (b.num || '') + '번으로 돌아가기';
+  btn.hidden = false;
+  btn.onclick = backToQuestion;
+}
+function backToQuestion() {
+  var b = S._backFromNote;
+  S._backFromNote = null;
+  updateBackToQBtn();
+  setMode('drill');
+  if (b && S.list && S.list.length) {
+    var idx = -1;
+    for (var k = 0; k < S.list.length; k++) {
+      if (S.list[k].i === b.qid) { idx = k; break; }
+    }
+    S.qi = idx >= 0 ? idx : Math.min(b.qi || 0, S.list.length - 1);
+    saveDrillPos();
+    renderDrill();
+    window.scrollTo(0, 0);
+  }
+}
 function gotoNote(q) {
   var m = String((q && q.ol) || '').match(/(?:^|›\s*)([IVX]+)(?:\.([A-Z]))?(?:\.(\d+))?/);
   var roman = (m && m[1]) || qRoman(q);
   var subL = m && m[2], subN = m && m[3];
   var tab = q.t;
+  var ret = { qi: S.qi, qid: q.i, num: (S.qi || 0) + 1 };
   hideResume();
   setMode('read');
+  S._backFromNote = ret;
+  updateBackToQBtn();
   openTab(tab).then(function () {
     if (!S.data || !roman) { window.scrollTo(0, 0); return; }
     var sec = null, secT = '';
@@ -3645,9 +3675,124 @@ function wireGv() {
   });
 }
 document.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'f') {
+    if (S.mode === 'read' || S.mode === 'cards') {
+      e.preventDefault();
+      openFindBar();
+    }
+    return;
+  }
   var gv = $('#gview');
-  if (e.key === 'Escape' && gv && !gv.hidden) { e.preventDefault(); closeGameView(); }
+  if (e.key === 'Escape') {
+    var fb = $('#findBar');
+    if (fb && !fb.hidden) { e.preventDefault(); closeFindBar(); return; }
+    if (gv && !gv.hidden) { e.preventDefault(); closeGameView(); }
+  }
 });
+
+/* ------------------------------------------------------------------ 노트 내 찾기 (Ctrl+F) */
+function clearFindMarks() {
+  var view = $('#view');
+  if (!view) return;
+  var marks = view.querySelectorAll('mark.find-hit');
+  for (var i = 0; i < marks.length; i++) {
+    var mk = marks[i], p = mk.parentNode;
+    if (!p) continue;
+    p.replaceChild(document.createTextNode(mk.textContent || ''), mk);
+    p.normalize();
+  }
+  S._findHits = [];
+  S._findIdx = -1;
+}
+function updateFindCount() {
+  var elCnt = $('#findCount');
+  if (!elCnt) return;
+  var n = (S._findHits && S._findHits.length) || 0;
+  var idx = n ? ((S._findIdx >= 0 ? S._findIdx : 0) + 1) : 0;
+  elCnt.textContent = idx + '/' + n;
+}
+function focusFindHit(idx) {
+  var hits = S._findHits || [];
+  if (!hits.length) { S._findIdx = -1; updateFindCount(); return; }
+  for (var i = 0; i < hits.length; i++) hits[i].classList.remove('cur');
+  S._findIdx = ((idx % hits.length) + hits.length) % hits.length;
+  var cur = hits[S._findIdx];
+  cur.classList.add('cur');
+  try { cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { cur.scrollIntoView(true); }
+  updateFindCount();
+}
+function runFind(query) {
+  clearFindMarks();
+  var q = String(query || '').trim();
+  if (!q) { updateFindCount(); return; }
+  var view = $('#view');
+  if (!view) return;
+  var ql = q.toLowerCase();
+  var walker = document.createTreeWalker(view, NodeFilter.SHOW_TEXT, null);
+  var nodes = [];
+  var n;
+  while ((n = walker.nextNode())) {
+    if (!n.nodeValue || !n.nodeValue.trim()) continue;
+    var p = n.parentElement;
+    if (!p || p.closest('script,style,.findbar')) continue;
+    nodes.push(n);
+  }
+  var hits = [];
+  for (var i = 0; i < nodes.length; i++) {
+    var tn = nodes[i];
+    var text = tn.nodeValue;
+    var tl = text.toLowerCase();
+    var pos = tl.indexOf(ql);
+    if (pos === -1) continue;
+    var frag = document.createDocumentFragment();
+    var last = 0;
+    while (pos !== -1) {
+      if (pos > last) frag.appendChild(document.createTextNode(text.slice(last, pos)));
+      var mk = document.createElement('mark');
+      mk.className = 'find-hit';
+      mk.textContent = text.slice(pos, pos + q.length);
+      frag.appendChild(mk);
+      hits.push(mk);
+      last = pos + q.length;
+      pos = tl.indexOf(ql, last);
+    }
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    tn.parentNode.replaceChild(frag, tn);
+  }
+  S._findHits = hits;
+  if (hits.length) focusFindHit(0);
+  else { S._findIdx = -1; updateFindCount(); }
+}
+function openFindBar() {
+  var fb = $('#findBar'), inp = $('#findInput');
+  if (!fb || !inp) return;
+  fb.hidden = false;
+  inp.focus();
+  if (inp.value) { inp.select(); runFind(inp.value); }
+  else updateFindCount();
+}
+function closeFindBar() {
+  var fb = $('#findBar');
+  if (fb) fb.hidden = true;
+  clearFindMarks();
+  updateFindCount();
+}
+(function initFindBar() {
+  var btn = $('#findTopBtn'), fb = $('#findBar'), inp = $('#findInput');
+  var prev = $('#findPrev'), next = $('#findNext'), cls = $('#findClose');
+  if (btn) btn.onclick = function () { fb && !fb.hidden ? closeFindBar() : openFindBar(); };
+  if (inp) {
+    var ft = null;
+    inp.oninput = function () { clearTimeout(ft); ft = setTimeout(function () { runFind(inp.value); }, 120); };
+    inp.onkeydown = function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); focusFindHit((S._findIdx || 0) + (e.shiftKey ? -1 : 1)); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeFindBar(); }
+    };
+  }
+  if (prev) prev.onclick = function () { focusFindHit((S._findIdx || 0) - 1); };
+  if (next) next.onclick = function () { focusFindHit((S._findIdx || 0) + 1); };
+  if (cls) cls.onclick = closeFindBar;
+})();
 
 /* 타이핑하는 피클 — 오늘의 목표 카드 */
 function studyMascot() { return avatarSvg(null, { happy: 1 }); }

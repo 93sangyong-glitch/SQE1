@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="apple-touch-icon-512.png">
 <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="style2.css?v=20261211a">
+<link rel="stylesheet" href="style2.css?v=20261211b">
 <!-- the first screen never waits for a script injection -->
 <script src="d-meta.js"></script>
 <script src="d-secq.js"></script>
@@ -33,6 +33,7 @@
       <button id="ttsTopBtn" class="ibtn tico" aria-label="본문 듣기" aria-pressed="false" title="본문 듣기"><span class="em">🔊</span></button>
       <button id="blindTopBtn" class="ibtn tico" aria-label="암기 가리기" aria-pressed="false" title="암기 가리기"><span class="em">🙈</span></button>
       <button id="podTopBtn" class="ibtn tico" aria-label="팟캐스트" aria-pressed="false" title="팟캐스트"><span class="em">🎧</span></button>
+      <button id="findTopBtn" class="ibtn tico" aria-label="노트 내 찾기" title="노트 내 찾기 (Ctrl+F)"><span class="em">🔍</span></button>
       <button id="egBtn" class="ibtn tico egtog-ico" aria-pressed="true" aria-label="영문 병기 표시" title="영문 병기 표시"><span class="em" style="font-size:11px;font-weight:800;letter-spacing:-.04em;color:var(--text-primary)">Aa</span></button>
       <button id="langBtn" class="lang" data-l="ko" aria-label="언어 전환"><span id="langKo">한</span><span class="sep">/</span><span id="langEn">EN</span></button>
       <button id="editBtn" class="ibtn tico" aria-label="줄 편집" title="줄 편집">
@@ -47,6 +48,13 @@
 <nav id="subjRail" class="railchips" aria-label="과목"></nav>
 
 <div id="gamebar" class="gameline" hidden></div>
+<div id="findBar" class="findbar" hidden>
+  <input id="findInput" type="search" placeholder="노트 안에서 찾기…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+  <span id="findCount" class="findcnt">0/0</span>
+  <button id="findPrev" type="button" aria-label="이전 결과">▲</button>
+  <button id="findNext" type="button" aria-label="다음 결과">▼</button>
+  <button id="findClose" type="button" aria-label="닫기">✕</button>
+</div>
 
 <aside id="rail">
   <div id="railHead" class="rail-head">
@@ -103,6 +111,7 @@
 <a id="suggestBtn" class="suggest-fab" href="prompt:SQE1 스튜디오에서 방금 드래그한 부분 수정 제안할게요." hidden>💡 수정 제안</a>
 <button id="hlBtn" class="hl-fab" hidden>🖍️ 형광펜</button>
 <button id="hlDelBtn" class="hl-fab" hidden>🗑️ 형광펜 지우기</button>
+<button id="backToQBtn" class="back-q-fab" hidden>← 문제로 돌아가기</button>
 
 <div id="podbar" class="podbar" hidden>
   <div class="pb-cv" id="pbCv"></div>
@@ -126,6 +135,6 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="app.js?v=20261211a"></script>
+<script src="app.js?v=20261211b"></script>
 </body>
 </html>
