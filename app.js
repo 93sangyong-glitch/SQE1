@@ -1338,6 +1338,7 @@ function counts() {
   return { r: r, w: w, n: p.length - r - w, t: p.length };
 }
 function renderDrill() {
+  document.body.dataset.mode = 'drill';
   var v = $('#view'), c = counts();
   v.innerHTML = '';
   var wrap = el('div', 'wrap');
@@ -1422,6 +1423,19 @@ function renderDrill() {
   if (S.drillFilterOpen) {
     var drawer = el('div', 'drill-drawer');
     var tb = el('div', 'toolbar'); tb.appendChild(chips); drawer.appendChild(tb);
+    var subjRow = el('div', 'toolbar');
+    var subjChips = el('div', 'chips');
+    TABS.filter(function (t) { return t.id !== 'tab0' && t.id !== 'tab15'; }).forEach(function (t) {
+      var sb = el('button', 'chip sm', t.n);
+      sb.setAttribute('aria-pressed', S.filter === t.id && !S.flagOnly && !S.reviewOnly);
+      sb.onclick = function () {
+        S.tab = t.id; S.filter = t.id; S.cardFilter = ''; S.secFilter = null; S.flagOnly = false; S.reviewOnly = false;
+        buildList(); renderDrill();
+      };
+      subjChips.appendChild(sb);
+    });
+    subjRow.appendChild(subjChips);
+    drawer.appendChild(subjRow);
     var ord = el('div', 'toolbar');
     [['todo', '안 푼 문제 먼저'], ['rand', '랜덤'], ['seq', '순서대로']].forEach(function (o) {
       var b = el('button', 'chip sm', o[1]);

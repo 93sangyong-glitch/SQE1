@@ -533,10 +533,13 @@ body.bars2 .ttsbar{bottom:calc(72px + var(--safe-b) + var(--kb))}
 /* 선택 도구 두 개가 겹치지 않게 — 형광펜은 수정 제안 위에 */
 .hl-fab{bottom:calc(126px + var(--safe-b) + var(--kb))}
 body.baron .hl-fab{bottom:calc(214px + var(--safe-b) + var(--kb))}
-body.baron /* ── 문제 모드 상단 1줄 슬림 정리 ───────────────────────── */
+
+/* ── 문제 모드 전용 슬림 레이아웃 ────────────────────────── */
+body[data-mode="drill"] #subjRail,
 body[data-mode="drill"] #gameBar,
 body[data-mode="drill"] #ttsBtn,
 body[data-mode="drill"] #blindBtn,
+body[data-mode="drill"] #podBtn,
 body[data-mode="drill"] #editBtn{display:none!important}
 .drill-head{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
