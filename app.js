@@ -1555,23 +1555,41 @@ function paintHl(qi, host, key) {
   });
 }
 function hlFromSelection() {
-  var sel = window.getSelection();
+  var sel = window.getSelection ? window.getSelection() : null;
   if (!sel || !sel.rangeCount || sel.isCollapsed) return false;
   var range = sel.getRangeAt(0);
   var sc = range.startContainer, ec = range.endContainer;
   var sEl = sc.nodeType === 3 ? sc.parentElement : sc;
-  var host = sEl && sEl.closest ? sEl.closest('[data-hk]') : null;
-  if (!host || !host.contains(ec)) return false;
-  var card = host.closest('.qcard');
-  var qi = card && card.dataset.q;
+  var eEl = ec.nodeType === 3 ? ec.parentElement : ec;
+  var card = (sEl && sEl.closest && sEl.closest('.qcard')) || (eEl && eEl.closest && eEl.closest('.qcard'));
+  if (!card) return false;
+  var qi = card.dataset.q;
   if (!qi) return false;
-  var r0 = document.createRange(); r0.selectNodeContents(host); r0.setEnd(sc, range.startOffset);
-  var s = r0.toString().length;
-  var r1 = document.createRange(); r1.selectNodeContents(host); r1.setEnd(ec, range.endOffset);
-  var e = r1.toString().length;
-  if (e <= s) return false;
-  S.hl[qi] = (S.hl[qi] || []).concat([{ k: host.dataset.hk, s: s, e: e }]);
-  paintHl(qi, host, host.dataset.hk);
+  var hosts = $$('[data-hk]', card).filter(function (h) {
+    try { return range.intersectsNode(h); } catch (e) { return h.contains(sc) || h.contains(ec); }
+  });
+  if (!hosts.length) return false;
+  var added = 0;
+  hosts.forEach(function (host) {
+    var rH = document.createRange();
+    rH.selectNodeContents(host);
+    var s = 0, e = rH.toString().length;
+    if (host.contains(sc)) {
+      var r0 = document.createRange(); r0.selectNodeContents(host); r0.setEnd(sc, range.startOffset);
+      s = r0.toString().length;
+    } else if (range.comparePoint) {
+      try { if (range.comparePoint(host, 0) > 0) return; } catch (err) {}
+    }
+    if (host.contains(ec)) {
+      var r1 = document.createRange(); r1.selectNodeContents(host); r1.setEnd(ec, range.endOffset);
+      e = r1.toString().length;
+    }
+    if (e <= s) return;
+    S.hl[qi] = (S.hl[qi] || []).concat([{ k: host.dataset.hk, s: s, e: e }]);
+    paintHl(qi, host, host.dataset.hk);
+    added++;
+  });
+  if (!added) return false;
   try { sel.removeAllRanges(); } catch (err) {}
   toast('형광펜 — 다시 누르면 지워져요');
   return true;
@@ -2121,13 +2139,15 @@ function updateHlFab() {
   var txt = sel ? String(sel.toString() || '').trim() : '';
   if (!sel || !sel.rangeCount || txt.length < 1) { btn.hidden = true; return; }
   var node = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
-  if (!node || !node.closest) { btn.hidden = true; return; }
+  var fnode = sel.focusNode && (sel.focusNode.nodeType === 1 ? sel.focusNode : sel.focusNode.parentElement);
+  var pick = (node && node.closest && node.closest('.qcard [data-hk]')) ? node : fnode;
+  if (!pick || !pick.closest) { btn.hidden = true; return; }
   if (S.mode === 'read') {
-    btn.hidden = !(node.closest('#view .lt[data-id]')) || S.editing;
+    btn.hidden = !(pick.closest('#view .lt[data-id]')) || S.editing;
     return;
   }
-  if (!node.closest('.qcard [data-hk]')) { btn.hidden = true; return; }
-  if (node.closest('mark.hmk')) { btn.hidden = true; return; }
+  if (!pick.closest('.qcard [data-hk]') && !pick.closest('.qbody')) { btn.hidden = true; return; }
+  if (node && node.closest && node.closest('mark.hmk') && (!fnode || fnode === node)) { btn.hidden = true; return; }
   btn.hidden = false;
 }
 var hlBtnEl = $('#hlBtn');
