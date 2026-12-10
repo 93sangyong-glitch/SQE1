@@ -2125,6 +2125,56 @@ if (hlBtnEl) {
     if (hlFromSelection()) hlBtnEl.hidden = true;
   };
 }
+function getSugQueue() {
+  try { return JSON.parse(localStorage.getItem('sqe1.suggest_queue') || '[]') || []; } catch (e) { return []; }
+}
+function saveSugQueue(q) {
+  try { localStorage.setItem('sqe1.suggest_queue', JSON.stringify(q)); } catch (e) {}
+}
+function formatSugQueue(q) {
+  return 'SQE1 스튜디오 수정 제안 (' + q.length + '건)\n\n' + q.map(function (item, idx) {
+    return (idx + 1) + '. [' + (item.loc || '') + ']\n- 구절: "' + (item.text || '') + '"' + (item.note ? '\n- 요청: ' + item.note : '');
+  }).join('\n\n');
+}
+function openSugQueue() {
+  var q = getSugQueue();
+  if (!q.length) {
+    openSheet('<span class="g-badge">💡 모아둔 수정 제안</span>', '<p class="def" style="color:var(--text-muted)">아직 담아둔 수정 제안이 없어요. 본문에서 구절을 드래그해 <b>💡 수정 제안</b>으로 모아 보세요!</p>');
+    return;
+  }
+  var fullText = formatSugQueue(q);
+  var issueUrl = 'https://github.com/93sangyong-glitch/SQE1/issues/new?title=' +
+    encodeURIComponent('SQE1 스튜디오 수정 제안 (' + q.length + '건)') +
+    '&body=' + encodeURIComponent(fullText);
+  var html =
+    '<div class="term g-head">모아둔 수정 제안 (' + q.length + '건)</div>' +
+    '<p class="def" style="font-size:12.6px;color:var(--text-muted);margin-bottom:8px">한 번에 복사해 피클에 붙여넣거나 GitHub Issue로 올리면 한꺼번에 반영해 드려요.</p>' +
+    '<textarea id="ghSugAll" readonly rows="7" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--hairline-strong);background:var(--bg-subtle);color:var(--text-primary);font-size:12.8px;line-height:1.55;user-select:text;-webkit-user-select:text">' + esc(fullText) + '</textarea>' +
+    '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' +
+    '<button id="ghSugCopyAll" class="btn" style="width:100%;justify-content:center;background:var(--accent);color:#fff">📋 전체 한 번에 복사</button>' +
+    '<a href="' + esc(issueUrl) + '" target="_blank" rel="noopener" class="btn" style="width:100%;justify-content:center;text-decoration:none">🐙 GitHub Issue로 한 번에 올리기</a>' +
+    '<button id="ghSugClear" class="btn" style="width:100%;justify-content:center;color:var(--bad-ink)">🗑️ 제안함 비우기</button>' +
+    '</div>';
+  openSheet('<span class="g-badge">💡 모아둔 수정 제안</span>', html);
+  var cp = $('#ghSugCopyAll');
+  if (cp) cp.onclick = function () {
+    var ta = $('#ghSugAll');
+    if (ta) {
+      ta.focus(); ta.select();
+      try { ta.setSelectionRange(0, 99999); } catch (e) {}
+      try {
+        if (document.execCommand('copy')) { toast('전체 ' + q.length + '건 복사했어요! 피클에 붙여넣으세요'); return; }
+      } catch (e) {}
+    }
+    toast('위 박스를 길게 눌러 전체 복사해 주세요');
+  };
+  var cl = $('#ghSugClear');
+  if (cl) cl.onclick = function () {
+    saveSugQueue([]);
+    closeSheet();
+    toast('제안함을 비웠어요');
+  };
+}
 var sBtn = $('#suggestBtn');
 if (sBtn) {
   var isGhPages = /github\.io$/i.test(location.hostname || '');
@@ -2142,42 +2192,29 @@ if (sBtn) {
     var p = S._pendingSuggest || {};
     var locStr = (p.subj || p.tab || '') + (p.sec ? ' · ' + p.sec : '') + (p.lineId ? ' (' + p.lineId + ')' : '');
     var qTxt = p.text || '';
+    var qNow = getSugQueue();
     var html =
-      '<div class="term g-head">수정 제안 보내기</div>' +
+      '<div class="term g-head">수정 제안 담아두기</div>' +
       '<p class="def" style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px">' + esc(locStr) + '</p>' +
       '<div style="padding:10px 12px;border-radius:12px;background:var(--bg-subtle);font-size:13.4px;line-height:1.55;margin-bottom:10px">"' + esc(qTxt) + '"</div>' +
       '<textarea id="ghSugNote" rows="3" placeholder="어떻게 고치면 좋을지 메모를 적어 주세요 (예: B 목차 크기 키워줘)" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--hairline-strong);background:var(--bg-surface);color:var(--text-primary);font-size:14px;line-height:1.5;resize:vertical"></textarea>' +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
-      '<button id="ghSugCopy" class="btn" style="flex:1;justify-content:center;background:var(--accent);color:#fff">📋 복사해서 피클에 붙여넣기</button>' +
+      '<button id="ghSugAdd" class="btn" style="flex:1;justify-content:center;background:var(--accent);color:#fff">➕ 제안함에 담기</button>' +
+      '<button id="ghSugOpenQ" class="btn" style="justify-content:center">📦 ' + qNow.length + '건 보기</button>' +
       '</div>';
     openSheet('<span class="g-badge">💡 수정 제안</span>', html);
-    var copyBtn = $('#ghSugCopy');
-    if (copyBtn) copyBtn.onclick = function () {
+    var addBtn = $('#ghSugAdd');
+    if (addBtn) addBtn.onclick = function () {
       var note = ($('#ghSugNote') && $('#ghSugNote').value || '').trim();
-      var payload = 'SQE1 스튜디오 수정 제안\n- 위치: ' + locStr + '\n- 구절: "' + qTxt + '"' + (note ? '\n- 요청: ' + note : '');
-      var done = function () {
-        closeSheet();
-        sBtn.hidden = true;
-        toast('복사했어요! 피클 채팅에 붙여넣어 주세요');
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(payload).then(done, function () {
-          try {
-            var ta = document.createElement('textarea');
-            ta.value = payload; document.body.appendChild(ta); ta.select();
-            document.execCommand('copy'); document.body.removeChild(ta);
-            done();
-          } catch (e) { toast('구절을 길게 눌러 복사해 주세요'); }
-        });
-      } else {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = payload; document.body.appendChild(ta); ta.select();
-          document.execCommand('copy'); document.body.removeChild(ta);
-          done();
-        } catch (e) { toast('구절을 길게 눌러 복사해 주세요'); }
-      }
+      var q = getSugQueue();
+      q.push({ loc: locStr, text: qTxt, note: note, ts: Date.now() });
+      saveSugQueue(q);
+      closeSheet();
+      sBtn.hidden = true;
+      toast('제안함에 담았어요 (총 ' + q.length + '건) · ⚙️에서 한 번에 보내기');
     };
+    var openQBtn = $('#ghSugOpenQ');
+    if (openQBtn) openQBtn.onclick = function () { openSugQueue(); };
   });
 }
 
@@ -2286,6 +2323,7 @@ function openSettings() {
     '<button class="set-act" data-a="delta"><span class="em">🧠</span>영국법 함정</button>' +
     '<button class="set-act" data-a="cheat"><span class="em">▦</span>숫자·기한 치트시트</button>' +
     '<button class="set-act" data-a="game"><span class="em">🏅</span>레벨·마스터리</button>' +
+    '<button class="set-act" data-a="sugq"><span class="em">💡</span>모아둔 수정 제안 (' + getSugQueue().length + '건)</button>' +
     '<button class="set-act" data-a="poddrive"><span class="em">📁</span>오디오 폴더</button>' +
     '</div></div>';
   openSheet('⚙️ 읽기 설정', html);
@@ -2322,6 +2360,7 @@ function wireSettings() {
       else if (a === 'delta') { openDelta(); }
       else if (a === 'cheat') { openCheat(); }
       else if (a === 'game') { closeSheet(); openGameView(); }
+      else if (a === 'sugq') { openSugQueue(); }
       else if (a === 'poddrive') { openPods(S.tab); }
     };
   });
