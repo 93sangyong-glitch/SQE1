@@ -188,7 +188,7 @@ html.al-left .qstem,html.al-left .qq{text-align:left}
 }
 .toc-act:active{transform:scale(.97)}
 
-.toc-hero,.resume,#egBtn{display:none!important}
+.toc-hero,.resume{display:none!important}
 /* ── 장 · 절 위계: 장만 피클 화이트 카드 · 중/소제목은 본문(16.5px)보다 크고 여유 있게 ──── */
 h2.st{
   display:block;margin:28px 0 20px;padding:13px 18px 17px;border:0;border-radius:20px;
@@ -501,20 +501,19 @@ body.baron .suggest-fab{bottom:calc(166px + var(--safe-b) + var(--kb))}
 /* ══════════════════════════════════════════════════════════════
    상단 아이콘 (🔊 듣기 · 🙈 가리기 · 🎧 팟캐스트)
    ══════════════════════════════════════════════════════════════ */
-.tacts{gap:2px}
+.tacts{gap:1px}
 .tacts .ibtn.tico{
-  width:30px;height:30px;border-radius:9999px;
+  width:28px;height:28px;border-radius:9999px;
   transition:transform 120ms var(--ease),background 140ms linear,box-shadow 140ms linear;
 }
-.tacts .ibtn.tico .em{font-size:14.5px;line-height:1;display:block;transform:translateY(-.5px)}
-.tacts .ibtn.tico svg{width:16px;height:16px}
+.tacts .ibtn.tico .em{font-size:14px;line-height:1;display:block;transform:translateY(-.5px)}
+.tacts .ibtn.tico svg{width:15px;height:15px}
 .tacts .ibtn.tico:active{transform:scale(.92)}
 .tacts .ibtn.tico[aria-pressed="true"]{
   background:var(--accent-tint);box-shadow:inset 0 0 0 1.2px var(--accent-line);
 }
 .tacts .ibtn.tico[aria-pressed="true"] .em{filter:saturate(1.15)}
-.tacts .lang{height:29px;padding:0 8px;font-size:11.4px}
-.tacts .egtog{display:none}
+.tacts .lang{height:28px;padding:0 7px;font-size:11px}
 
 /* ══════════════════════════════════════════════════════════════
    🎮 성장 · 마스터리 (전용 풀 뷰)
