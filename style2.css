@@ -127,6 +127,7 @@ ul.lst ul.lst>li[data-ind="-1"]:before{width:6px;height:6px;border-radius:50%;ba
 .qact-sub button{flex:1;min-height:36px;padding:0 12px;border-radius:11px;background:var(--bg-subtle);font-size:12.5px;font-weight:650;color:var(--text-muted);display:flex;align-items:center;justify-content:center;gap:5px;transition:transform 120ms var(--ease)}
 .qact-sub button:active{transform:scale(.97)}
 .qact{flex-wrap:nowrap}
+.qact button{white-space:nowrap;padding:0 13px}
 .qact button.next-full{flex:1 1 auto;display:flex;align-items:center;justify-content:center}
 
 /* ── 목차 히어로: 닫힌 상태는 캡슐 한 줄 ───────────────────── */
