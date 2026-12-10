@@ -324,6 +324,9 @@ mark.hmk,mark.hmk.rd{
   -webkit-box-decoration-break:clone;box-decoration-break:clone;
   transition:background 160ms linear,box-shadow 160ms linear;
 }
+sup.eg mark.hmk,sup.eg mark.hmk.rd{
+  padding:1px .5px .38em;
+}
 mark.hmk.rd.del{
   background:var(--bad-tint);box-shadow:inset 0 0 0 .5px var(--bad);
 }
