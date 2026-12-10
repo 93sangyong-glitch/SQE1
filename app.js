@@ -1859,21 +1859,26 @@ function qCard(q) {
   }
   wrap.appendChild(ans);
 
+  if (q.cd || mark) {
+    var subBar = el('div', 'qact-sub');
+    if (q.cd) {
+      var cb = el('button', '', '🗂️ 쟁점 카드');
+      cb.onclick = function () { showCardById(q.cd); };
+      subBar.appendChild(cb);
+    }
+    if (mark) {
+      var rs = el('button', '', '↺ 기록 지우기');
+      rs.onclick = function () {
+        delete S.mine.prog[q.i];
+        save('prog:' + q.i, null, 0);
+        renderDrill();
+      };
+      subBar.appendChild(rs);
+    }
+    wrap.appendChild(subBar);
+  }
+
   var actBar = el('div', 'qact');
-  if (q.cd) {
-    var cb = el('button', '', '쟁점 카드');
-    cb.onclick = function () { showCardById(q.cd); };
-    actBar.appendChild(cb);
-  }
-  if (mark) {
-    var rs = el('button', '', '기록 지우기');
-    rs.onclick = function () {
-      delete S.mine.prog[q.i];
-      save('prog:' + q.i, null, 0);
-      renderDrill();
-    };
-    actBar.appendChild(rs);
-  }
   var prev = el('button', '', '← 이전');
   prev.onclick = function () {
     S.qi = (S.qi + S.list.length - 1) % S.list.length;
@@ -1887,7 +1892,7 @@ function qCard(q) {
       gradeQ(q, S.pend[q.i]);
     };
   }
-  var next = el('button', mark ? 'pri' : '', '다음 문제 →');
+  var next = el('button', mark ? 'pri next-full' : '', '다음 문제 →');
   next.onclick = function () {
     S.qi = (S.qi + 1) % S.list.length;
     renderDrill(); window.scrollTo(0, 0);
