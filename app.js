@@ -403,6 +403,7 @@ function setLang(l, quiet) {
 function setMode(m) {
   if (S.editing) exitEdit();
   S.mode = m;
+  document.body.dataset.mode = m;
   localStorage.setItem('sqe1.mode', m);
   paintModes();
   if (m === 'read') { S.resumeTab = S.tab; if (S.data && S.tab !== 'tab15') renderRead(); else openTab(S.tab); }
@@ -1401,45 +1402,58 @@ function renderDrill() {
     };
     chips.appendChild(rc);
   }
-  var tb = el('div', 'toolbar'); tb.appendChild(chips); wrap.appendChild(tb);
-  if (qPartsLeft()) wrap.appendChild(el('div', 'qnote', '<i></i>나머지 문제를 불러오는 중…'));
+  var orderLab = S.order === 'rand' ? '랜덤' : (S.order === 'seq' ? '순서대로' : '안 푼 먼저');
+  var fLabel = S.flagOnly ? '🚩 깃발' : (S.reviewOnly ? '🔥 복습' : scope);
+  var dHead = el('div', 'drill-head');
+  var fBtn = el('button', 'drill-fbtn' + (S.drillFilterOpen ? ' open' : ''),
+    '<span class="df-main">' + esc(fLabel) + ' · ' + esc(orderLab) + '</span>' +
+    '<span class="df-arw">' + (S.drillFilterOpen ? '▴' : '▾') + '</span>');
+  fBtn.onclick = function () { S.drillFilterOpen = !S.drillFilterOpen; renderDrill(); };
+  var dStat = el('div', 'drill-stat',
+    '<span class="ok">' + num(c.r) + '</span>' +
+    '<span class="sep">/</span>' +
+    '<span class="bd">' + num(c.w) + '</span>' +
+    '<span class="sep">·</span>' +
+    '<span>남음 ' + num(c.n) + '</span>');
+  dHead.appendChild(fBtn);
+  dHead.appendChild(dStat);
+  wrap.appendChild(dHead);
 
-  var ord = el('div', 'toolbar');
-  [['todo', '안 푼 문제 먼저'], ['rand', '랜덤'], ['seq', '순서대로']].forEach(function (o) {
-    var b = el('button', 'chip sm', o[1]);
-    b.setAttribute('aria-pressed', S.order === o[0]);
-    b.onclick = function () { S.order = o[0]; buildList(); renderDrill(); };
-    ord.appendChild(b);
-  });
-  if (S.filter !== 'all' || S.cardFilter) {
-    var cnt0 = el('span', 'counts', '<span class="r">맞음 <b>' + num(c.r) + '</b></span><span class="w">틀림 <b>' + num(c.w) +
-      '</b></span><span class="l">남음 <b>' + num(c.n) + '</b></span>');
-    cnt0.style.padding = '0 0 0 4px';
-    cnt0.style.marginLeft = 'auto';
-    ord.appendChild(cnt0);
+  if (S.drillFilterOpen) {
+    var drawer = el('div', 'drill-drawer');
+    var tb = el('div', 'toolbar'); tb.appendChild(chips); drawer.appendChild(tb);
+    var ord = el('div', 'toolbar');
+    [['todo', '안 푼 문제 먼저'], ['rand', '랜덤'], ['seq', '순서대로']].forEach(function (o) {
+      var b = el('button', 'chip sm', o[1]);
+      b.setAttribute('aria-pressed', S.order === o[0]);
+      b.onclick = function () { S.order = o[0]; buildList(); renderDrill(); };
+      ord.appendChild(b);
+    });
+    if (S.cardFilter) {
+      var cf = el('button', 'chip', '카드 ' + S.cardFilter + ' ✕');
+      cf.setAttribute('aria-pressed', 'true');
+      cf.onclick = function () { S.cardFilter = ''; buildList(); renderDrill(); };
+      ord.appendChild(cf);
+    }
+    drawer.appendChild(ord);
+    var cnt = el('div', 'counts');
+    var flkRow = function (f, label) {
+      var p = S.pool.filter(function (q) { return q.f === f; });
+      var r = 0, w = 0;
+      p.forEach(function (q) { var m = S.mine.prog[q.i]; if (!m) return; if (m[0] === 'r') r++; else w++; });
+      return '<span style="min-width:0"><b>' + label + '</b> 맞음 <b class="ok" style="color:var(--ok)">' + num(r) +
+        '</b> 틀림 <b style="color:var(--red)">' + num(w) + '</b> 남음 ' + num(p.length - r - w) + '</span>';
+    };
+    if (S.filter === 'all' && !S.cardFilter) {
+      cnt.innerHTML = flkRow(1, 'FLK1') + flkRow(2, 'FLK2');
+      cnt.style.flexWrap = 'wrap';
+    } else {
+      cnt.innerHTML = '<span>전체 ' + num(c.t) + '</span>';
+    }
+    drawer.appendChild(cnt);
+    wrap.appendChild(drawer);
   }
-  if (S.cardFilter) {
-    var cf = el('button', 'chip', '카드 ' + S.cardFilter + ' ✕');
-    cf.setAttribute('aria-pressed', 'true');
-    cf.onclick = function () { S.cardFilter = ''; buildList(); renderDrill(); };
-    ord.appendChild(cf);
-  }
-  wrap.appendChild(ord);
-  var cnt = el('div', 'counts');
-  var flkRow = function (f, label) {
-    var p = S.pool.filter(function (q) { return q.f === f; });
-    var r = 0, w = 0;
-    p.forEach(function (q) { var m = S.mine.prog[q.i]; if (!m) return; if (m[0] === 'r') r++; else w++; });
-    return '<span style="min-width:0"><b>' + label + '</b> 맞음 <b class="ok" style="color:var(--ok)">' + num(r) +
-      '</b> 틀림 <b style="color:var(--red)">' + num(w) + '</b> 남음 ' + num(p.length - r - w) + '</span>';
-  };
-  if (S.filter === 'all' && !S.cardFilter) {
-    cnt.innerHTML = flkRow(1, 'FLK1') + flkRow(2, 'FLK2');
-    cnt.style.flexWrap = 'wrap';
-  } else {
-    cnt.innerHTML = '<span>전체 ' + num(c.t) + '</span>';
-  }
-  wrap.appendChild(cnt);
+  if (qPartsLeft()) wrap.appendChild(el('div', 'qnote', '<i></i>나머지 문제를 불러오는 중…'));
   var pb = el('div', 'pbar');
   pb.innerHTML = '<i class="r" style="width:' + (c.t ? c.r / c.t * 100 : 0) + '%"></i><i class="w" style="width:' + (c.t ? c.w / c.t * 100 : 0) + '%"></i>';
   wrap.appendChild(pb);

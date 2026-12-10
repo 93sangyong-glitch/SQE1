@@ -533,7 +533,39 @@ body.bars2 .ttsbar{bottom:calc(72px + var(--safe-b) + var(--kb))}
 /* 선택 도구 두 개가 겹치지 않게 — 형광펜은 수정 제안 위에 */
 .hl-fab{bottom:calc(126px + var(--safe-b) + var(--kb))}
 body.baron .hl-fab{bottom:calc(214px + var(--safe-b) + var(--kb))}
-body.baron .suggest-fab{bottom:calc(166px + var(--safe-b) + var(--kb))}
+body.baron /* ── 문제 모드 상단 1줄 슬림 정리 ───────────────────────── */
+body[data-mode="drill"] #gameBar,
+body[data-mode="drill"] #ttsBtn,
+body[data-mode="drill"] #blindBtn,
+body[data-mode="drill"] #editBtn{display:none!important}
+.drill-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin:6px 0 8px;
+}
+.drill-fbtn{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;
+  border-radius:999px;border:1px solid var(--hairline-strong);
+  background:var(--bg-surface);color:var(--text-primary);
+  font-size:12.6px;font-weight:700;cursor:pointer;
+}
+.drill-fbtn.open{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-tint)}
+.drill-fbtn .df-arw{font-size:10px;opacity:.7}
+.drill-stat{
+  display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
+  color:var(--text-muted);font-variant-numeric:tabular-nums;
+}
+.drill-stat .ok{color:var(--ok);font-weight:700}
+.drill-stat .bd{color:var(--red);font-weight:700}
+.drill-stat .sep{opacity:.45}
+.drill-drawer{
+  padding:10px 12px;margin:0 0 10px;border-radius:16px;
+  background:var(--bg-surface);border:1px solid var(--hairline);
+  box-shadow:var(--shadow-card);
+}
+.drill-drawer .toolbar{margin:0 0 8px}
+.drill-drawer .counts{margin:0;padding:2px 0 0}
+
+.suggest-fab{bottom:calc(166px + var(--safe-b) + var(--kb))}
 
 /* ══════════════════════════════════════════════════════════════
    상단 아이콘 (🔊 듣기 · 🙈 가리기 · 🎧 팟캐스트)
