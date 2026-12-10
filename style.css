@@ -519,6 +519,19 @@ body:not(.editing) .mn.mn-inline{
 }
 body:not(.editing) .mn.mn-inline::before{content:none}
 body:not(.editing) .mn.mn-inline > *{display:inline !important}
+.sheet.memo-sheet .sheet-card{
+  width:fit-content;min-width:min(250px,84vw);max-width:min(340px,88vw);
+  border-radius:18px;padding-bottom:10px;
+}
+.sheet.memo-sheet .sheet-head{padding:10px 14px 6px}
+.sheet.memo-sheet .sheet-head b{font-size:13.5px}
+.sheet.memo-sheet .sheet-body{padding:0 14px 2px}
+.sheet.memo-sheet .mn-pop{
+  padding:9px 12px;border-radius:12px;
+  font-size:13.4px;line-height:1.55;
+}
+.sheet.memo-sheet .mn-pop-acts{margin-top:8px}
+.sheet.memo-sheet .mn-pop-acts button{padding:5px 11px;font-size:12px}
 .mn-pop{
   padding:12px 14px;border-radius:14px;
   background:var(--bg-subtle);

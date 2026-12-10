@@ -956,7 +956,7 @@ function openSheet(title, html) {
   $('#sheetBody').innerHTML = html;
   $('#sheet').hidden = false;
 }
-function closeSheet() { $('#sheet').hidden = true; if (typeof paintTopTools === 'function') paintTopTools(); }
+function closeSheet() { $('#sheet').hidden = true; $('#sheet').classList.remove('memo-sheet'); if (typeof paintTopTools === 'function') paintTopTools(); }
 $('#sheetClose').onclick = closeSheet;
 $('#sheet .sheet-bg').onclick = closeSheet;
 
@@ -2198,9 +2198,11 @@ window.addEventListener('resize', placeModes);
 
 function showMemoPopup(mn, id) {
   var isUserMemo = !!mn.dataset.mn;
-  var html = '<div class="mn-pop">' + mn.innerHTML + '</div>' +
+  var body = mn.innerHTML.replace(/^(\s|<br\s*\/?>)+|(\s|<br\s*\/?>)+$/gi, '');
+  var html = '<div class="mn-pop">' + body + '</div>' +
     '<div class="mn-pop-acts"><button type="button" id="mnEditGo">메모 편집</button></div>';
   openSheet(isUserMemo ? '📝 내 메모' : '💬 설명 · 메모', html);
+  $('#sheet').classList.add('memo-sheet');
   var btn = $('#mnEditGo');
   if (btn) btn.onclick = function () {
     closeSheet();
