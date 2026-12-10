@@ -477,7 +477,7 @@ strong.lng{text-decoration:underline;text-decoration-thickness:1px;text-underlin
 .sref:active{background:var(--accent-tint);border-bottom-color:var(--accent-line);color:var(--accent-ink)}
 .sref:empty{display:none}
 
-/* 여백 메모 — 읽기 모드에서는 💬 예시 말풍선 버튼으로 접고, 편집 모드에서는 펼쳐서 표시 */
+/* 여백 메모 — 읽기 모드에서는 💬 설명 말풍선 버튼으로 접고, 편집 모드에서는 펼쳐서 표시 */
 .mn{
   display:inline-block;margin:0 3px;padding:2px 8px;
   border-radius:8px;background:var(--bg-subtle);
@@ -507,7 +507,7 @@ body:not(.editing) .mn.mnlong{
 body:not(.editing) .mn:active{transform:scale(.96)}
 body:not(.editing) .mn > *{display:none !important}
 body:not(.editing) .mn::before{
-  content:"💬 예시";
+  content:"💬 설명";
   font-size:12px;font-weight:650;line-height:1.35;letter-spacing:-.01em;
   color:var(--accent-ink);white-space:nowrap;
 }

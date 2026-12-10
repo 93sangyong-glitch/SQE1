@@ -865,3 +865,20 @@ html[data-theme="light"]{--face:#3B3346}
   .tacts .lang{height:28px;padding:0 7px;font-size:11px}
   .ttl .t{font-size:15.2px}
 }
+
+/* 🔥 고난도 — 실전형 복합 쟁점 문항 필터 칩과 문제 배지 */
+.chip.hardchip[aria-pressed="true"]{
+  background:var(--accent);color:#fff;
+  box-shadow:0 6px 16px rgba(236,72,153,.28);
+}
+.qmeta .hardtag{
+  background:var(--accent);color:#fff;
+  padding:2px 8px;border-radius:var(--r-chip);
+  font-weight:800;letter-spacing:0;font-family:var(--font);
+}
+@media (prefers-color-scheme: dark){
+  html:not([data-theme="light"]) .chip.hardchip[aria-pressed="true"],
+  html:not([data-theme="light"]) .qmeta .hardtag{color:#2B0A1A}
+}
+html[data-theme="dark"] .chip.hardchip[aria-pressed="true"],
+html[data-theme="dark"] .qmeta .hardtag{color:#2B0A1A}

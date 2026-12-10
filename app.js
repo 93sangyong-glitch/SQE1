@@ -25,7 +25,7 @@ var S = {
   lang: 'ko', mode: 'read', tab: 'tab1', sec: null,
   meta: null, data: null, cards: null, gloss: null, stat: null,
   mine: { ed: {}, mn: {}, ind: {}, add: {}, prog: {}, flags: {}, hl: {}, srs: {} },
-  pend: {}, xo: {}, hl: {}, flagOnly: false,
+  pend: {}, xo: {}, hl: {}, flagOnly: false, hardOnly: false,
   kv: null, kvRaw: null,
   ready: false, synced: false, pending: 0, booted: false,
   pool: null, list: [], qi: 0, picked: null, filter: 'all', order: 'todo', cardFilter: '', secFilter: null,
@@ -226,7 +226,7 @@ function loadMeta() {
     renderRail();
   });
 }
-/* 문제은행(tab15)은 하단 `문제` 모드의 1,783문항 안에 이미 들어 있다 —
+/* 문제은행(tab15)은 하단 `문제` 모드의 1,881문항 안에 이미 들어 있다 —
    상단 과목 줄·과목 선택 시트에서는 감춘다(중복 탭 방지). */
 function subjList() {
   return TABS.filter(function (t) { return t.id !== 'tab15'; });
@@ -376,6 +376,11 @@ function railActive() {
 }
 /* 지금 보고 있는 문제 범위의 이름 (전체 · FLK1 · 과목 · 카드 · 구역) */
 function scopeName() {
+  var b = baseScopeName();
+  if (!S.hardOnly) return b;
+  return b === '전체' ? '🔥 고난도' : '🔥 고난도 · ' + b;
+}
+function baseScopeName() {
   if (S.reviewOnly) return '오늘의 복습';
   if (S.cardFilter) return '카드 ' + S.cardFilter;
   if (S.secFilter) return S.secFilter.roman + '. ' + S.secFilter.name;
@@ -896,7 +901,7 @@ function line(node, id, act) {
   sp.innerHTML = decorate(html, { act: act, tab: S.tab });
   node.appendChild(sp);
   var ind = S.mine.ind[id] || 0;
-  if (ind) { node.style.marginLeft = (ind * 15) + 'px'; node.dataset.ind = String(ind); }
+  if (ind) { node.style.marginLeft = (ind * 22) + 'px'; node.dataset.ind = String(ind); }
   var mn = S.mine.mn[id];
   if (mn) node.appendChild(el('span', 'mn', esc(mn))).dataset.mn = id;
 }
@@ -1141,7 +1146,7 @@ function indent(d) {
   var nx = Math.max(-2, Math.min(6, cur + d));
   S.mine.ind[id] = nx;
   if (block) {
-    block.style.marginLeft = nx ? (nx * 15) + 'px' : '';
+    block.style.marginLeft = nx ? (nx * 22) + 'px' : '';
     if (nx) block.dataset.ind = String(nx); else delete block.dataset.ind;
   }
   save('ind:' + id, nx === 0 ? null : String(nx));
@@ -1257,9 +1262,9 @@ document.addEventListener('input', function (e) {
 });
 
 /* ------------------------------------------------------------------ drill */
-/* 문제 1,783문항(4.4MB)은 부팅 직후 백그라운드에서 병렬로 받아 둔다.
+/* 문제 1,881문항(4.7MB)은 부팅 직후 백그라운드에서 병렬로 받아 둔다.
    `문제`를 누를 때는 이미 메모리에 있어 즉시 뜨고, 아직이면 받은 조각부터 바로 띄운다. */
-var QPARTS = [1, 2, 3], QSRC = { 1: 'd-q1', 2: 'd-q2', 3: 'd-q3' };
+var QPARTS = [1, 2, 3, 4, 5, 6, 7, 8, 9], QSRC = { 1: 'd-q1', 2: 'd-q2', 3: 'd-q3', 4: 'd-q4', 5: 'd-q5', 6: 'd-q6', 7: 'd-q7', 8: 'd-q8', 9: 'd-q9' };
 function qPartsLeft() {
   return QPARTS.filter(function (k) { return !S.qp[k]; }).length;
 }
@@ -1318,6 +1323,7 @@ function poolFiltered() {
     if (S.reviewOnly) return srsDue(q.i);
     if (S.cardFilter) return q.cd === S.cardFilter;
     if (S.flagOnly && !(S.mine.flags && S.mine.flags[q.i])) return false;
+    if (S.hardOnly && q.diff !== 'hard') return false;
     if (S.filter === 'wrong') { var _m = S.mine.prog[q.i]; return !!(_m && _m[0] === 'w'); }
     if (S.secFilter) return q.t === S.secFilter.tab && qRoman(q) === S.secFilter.roman;
     if (S.filter === 'all') return true;
@@ -1362,6 +1368,14 @@ function renderDrill() {
       };
       _t.appendChild(a2);
     });
+    var a3 = el('a', '', '<b>🔥 고난도</b>');
+    a3.onclick = function (e) {
+      e.preventDefault();
+      S.hardOnly = !S.hardOnly;
+      S.flagOnly = false; S.reviewOnly = false;
+      buildList(); renderDrill();
+    };
+    _t.appendChild(a3);
   }
   var scope = scopeName();
   $('#subjName').textContent = scope;
@@ -1377,6 +1391,18 @@ function renderDrill() {
   chips.appendChild(mk('all', '전체 ' + num((S.pool || []).length)));
   chips.appendChild(mk('flk1', 'FLK1'));
   chips.appendChild(mk('flk2', 'FLK2'));
+  /* 🔥 고난도 — 실제 SQE1 수준의 복합 쟁점 문항만 모아 풀기 (과목·FLK 필터와 함께 적용) */
+  var hardN = 0;
+  if (S.pool) S.pool.forEach(function (q) { if (q.diff === 'hard') hardN++; });
+  var hc = el('button', 'chip hardchip', '🔥 고난도' + (hardN ? ' ' + num(hardN) : ''));
+  hc.setAttribute('aria-pressed', S.hardOnly ? 'true' : 'false');
+  hc.title = '실전형 고난도 문제만 모아 풀기 — 과목·FLK 필터와 함께 쓸 수 있어요';
+  hc.onclick = function () {
+    S.hardOnly = !S.hardOnly;
+    S.flagOnly = false; S.reviewOnly = false; S.cardFilter = ''; S.secFilter = null;
+    buildList(); renderDrill();
+  };
+  chips.appendChild(hc);
   if (S.secFilter) {
     var sqc = el('button', 'chip', '⚡ ' + S.secFilter.roman + '. ' + S.secFilter.name + ' ✕');
     sqc.setAttribute('aria-pressed', 'true');
@@ -1478,7 +1504,7 @@ function renderDrill() {
   wrap.appendChild(pb);
 
   if (!S.list.length) {
-    wrap.appendChild(el('div', 'empty', S.flagOnly ? '깃발 찍은 문제가 아직 없어요 — 문제 카드 상단 <b>🚩 다시 볼</b>을 눌러 모아 보세요.' : '이 조건의 문제가 없어요.'));
+    wrap.appendChild(el('div', 'empty', S.hardOnly ? '이 범위에는 아직 🔥 고난도 문제가 없어요. <b>전체</b>로 바꿔 보세요.' : (S.flagOnly ? '깃발 찍은 문제가 아직 없어요 — 문제 카드 상단 <b>🚩 다시 볼</b>을 눌러 모아 보세요.' : '이 조건의 문제가 없어요.')));
     return;
   }
   if (S.qi >= S.list.length) S.qi = 0;
@@ -1486,7 +1512,7 @@ function renderDrill() {
   updateMini();
   paintGame();
 }
-var SRCNAME = { k: '피클 문제', c: '쟁점 문제', b: '본문 문제' };
+var SRCNAME = { k: '피클 문제', c: '쟁점 문제', b: '본문 문제', h: '고난도 실전' };
 function qAct(q) { return (S.stat && (S.stat.p || {})[q.t] && (S.stat.p || {})[q.t][0]) || null; }
 /* ── 문제 카드: 고르기 → 정답 확인 · 오답 소거 · 깃발 · 형광펜 ── */
 function qFlagged(q) { return !!(S.mine.flags && S.mine.flags[q.i]); }
@@ -1707,6 +1733,7 @@ function qCard(q) {
 
   var meta = el('div', 'qmeta');
   meta.innerHTML = '<span class="tag">' + esc(TABMAP[q.t] ? TABMAP[q.t].n : q.t) + '</span>' +
+    (q.diff === 'hard' ? '<span class="hardtag">🔥 고난도</span>' : '') +
     '<span>FLK' + q.f + '</span><span>' + esc(SRCNAME[q.s] || '') + '</span>' +
     '<span class="idx">' + (S.qi + 1) + ' / ' + num(S.list.length) + '</span>';
   var on = qFlagged(q);
@@ -1885,8 +1912,8 @@ function openQuestionBank() {
     head.innerHTML = '<h2 class="st"><span class="n">BANK</span><span class="tx">본문 연습문제 420</span></h2>';
     var cta = el('div', 'margin-note');
     cta.style.margin = '8px 0 10px';
-    cta.innerHTML = '이 탭은 교과서 본문 420문항 목록입니다. <b>피클 500 + 쟁점 863 + 본문 420 전체 1,783문항</b>은 아래 <b>문제</b> 모드에서 바로 풀 수 있습니다. ';
-    var goAll = el('button', 'btn pri', '✓ 전체 1,783문항 풀기 →');
+    cta.innerHTML = '이 탭은 교과서 본문 420문항 목록입니다. <b>피클 500 + 쟁점 863 + 본문 420 + 고난도 98, 전체 1,881문항</b>은 아래 <b>문제</b> 모드에서 바로 풀 수 있습니다. ';
+    var goAll = el('button', 'btn pri', '✓ 전체 1,881문항 풀기 →');
     goAll.style.marginTop = '10px';
     goAll.onclick = function () { setMode('drill'); };
     cta.appendChild(document.createElement('br'));
@@ -1926,7 +1953,7 @@ function openQuestionBank() {
   }).catch(function () { $('#view').innerHTML = '<div class="empty">문제 목록을 불러오지 못했어요.</div>'; });
 }
 function jumpToQuestion(i) {
-  S.mode = 'drill'; paintModes(); S.cardFilter = ''; S.filter = 'all'; S.order = 'seq';
+  S.mode = 'drill'; paintModes(); S.cardFilter = ''; S.filter = 'all'; S.order = 'seq'; S.hardOnly = false;
   if (S.pool) {
     buildList();
     var k = S.list.findIndex(function (q) { return q.i === i; });
@@ -2130,7 +2157,7 @@ function showMemoPopup(mn, id) {
   var isUserMemo = !!mn.dataset.mn;
   var html = '<div class="mn-pop">' + mn.innerHTML + '</div>' +
     '<div class="mn-pop-acts"><button type="button" id="mnEditGo">메모 편집</button></div>';
-  openSheet(isUserMemo ? '📝 내 메모' : '💬 예시 · 메모', html);
+  openSheet(isUserMemo ? '📝 내 메모' : '💬 설명 · 메모', html);
   var btn = $('#mnEditGo');
   if (btn) btn.onclick = function () {
     closeSheet();
@@ -3292,7 +3319,7 @@ function examInfo() {
   var all = S.meta && S.meta.counts ? (S.meta.counts.questions || 0) : 0;
   var done = Object.keys(S.mine.prog || {}).length;
   var left = Math.max(0, all - done);
-  return { days: days, left: left, all: all || 1783, done: done, perDay: days ? Math.ceil(left / days) : left };
+  return { days: days, left: left, all: all || 1881, done: done, perDay: days ? Math.ceil(left / days) : left };
 }
 function checkBadges() {
   var tot = tabTotals();
@@ -3379,7 +3406,7 @@ function gvExamHtml() {
   var fp = function (o) { return o.n ? Math.round(o.a / o.n * 100) : 0; };
   return '<div class="gv-exam">' +
     '<div class="gv-ex-h"><span class="gv-ex-l">2027년 7월 SQE1</span><b class="gv-ex-d">D-' + e.days + '</b></div>' +
-    '<p class="gv-ex-p">' + (e.left ? '남은 <b>' + num(e.left) + '문항</b> · 하루 <b>' + e.perDay + '문항</b>이면 시험 전에 한 번씩 다 봅니다' : '1,783문항을 한 번씩 다 봤습니다 — 이제 복습만 남았어요') + '</p>' +
+    '<p class="gv-ex-p">' + (e.left ? '남은 <b>' + num(e.left) + '문항</b> · 하루 <b>' + e.perDay + '문항</b>이면 시험 전에 한 번씩 다 봅니다' : '1,881문항을 한 번씩 다 봤습니다 — 이제 복습만 남았어요') + '</p>' +
     '<div class="gv-flk">' +
       '<div class="gv-fl"><div class="gv-fl-h"><span>FLK 1</span><b>' + num(f[1].a) + '/' + num(f[1].n) + '</b></div><div class="gv-fl-b"><i style="width:' + fp(f[1]) + '%"></i></div></div>' +
       '<div class="gv-fl"><div class="gv-fl-h"><span>FLK 2</span><b>' + num(f[2].a) + '/' + num(f[2].n) + '</b></div><div class="gv-fl-b"><i style="width:' + fp(f[2]) + '%"></i></div></div>' +
