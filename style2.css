@@ -132,7 +132,9 @@ ul.lst ul.lst>li[data-ind="-1"]:before{width:6px;height:6px;border-radius:50%;ba
 
 /* ── 목차 히어로: 닫힌 상태는 캡슐 한 줄 ───────────────────── */
 .toc-hero{
-  margin:6px 0 6px;border-radius:22px;background:var(--bg-surface);
+  margin:6px 0 6px;border-radius:22px;
+  background:linear-gradient(180deg,var(--accent-tint),var(--bg-surface) 66%);
+  border:.5px solid var(--accent-line);
   box-shadow:var(--shadow-card);overflow:hidden;text-align:left;
 }
 .toc-hero:not(.open){display:block;background:transparent;box-shadow:none;border-radius:0;animation:none;overflow:visible}
@@ -434,7 +436,7 @@ mark.hmk.rd.del{
 /* ── 팟캐스트 ─────────────────────────────────────────────── */
 .podbox{padding-bottom:4px}
 .pod-hero .pkl{width:52px;height:52px;flex:0 0 auto}
-.pod-hero{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px 12px;border-radius:18px;background:var(--bg-subtle);margin:2px 0 12px}
+.pod-hero{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border-radius:18px;background:linear-gradient(180deg,var(--accent-tint),var(--bg-surface) 74%);border:.5px solid var(--accent-line);margin:2px 0 12px}
 .pod-hero .ph-tx{min-width:0}
 .pod-hero b{display:block;font-size:14px;font-weight:750;color:var(--text-primary);letter-spacing:-.02em}
 .pod-hero span{display:block;font-size:11.8px;color:var(--text-muted);line-height:1.45;margin-top:2px}
@@ -749,7 +751,10 @@ mark.find-hit.cur{background:#f97316;color:#fff;box-shadow:0 0 0 2px rgba(249,11
 
 /* 히어로 */
 .gv-hero{
-  border-radius:20px;background:var(--bg-surface);box-shadow:var(--shadow-card);
+  border-radius:20px;
+  background:linear-gradient(180deg,var(--accent-tint),var(--bg-surface) 66%);
+  border:.5px solid var(--accent-line);
+  box-shadow:var(--shadow-card);
   padding:16px 16px 14px;
 }
 .gv-hrow{display:flex;align-items:center;gap:14px;min-width:0}
