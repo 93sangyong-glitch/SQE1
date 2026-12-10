@@ -765,7 +765,7 @@ function secQCount(tab, roman) {
 }
 function startSecQuiz(tab, roman, title) {
   S.secFilter = { tab: tab, roman: roman, name: title || '' };
-  S.filter = tab; S.cardFilter = ''; S.order = 'todo';
+  S.filter = tab; S.cardFilter = ''; S.order = 'todo'; S.hardOnly = false; S.flagOnly = false; S.reviewOnly = false;
   S.tab = tab;
   localStorage.setItem('sqe1.tab', tab);
   if (TABMAP[tab]) $('#subjName').textContent = TABMAP[tab].n;
@@ -2017,7 +2017,7 @@ function renderCards() {
       var go = el('button', 'go', '이 카드 문제 풀기 →');
       go.onclick = function (e) {
         e.stopPropagation();
-        S.cardFilter = c.i; S.filter = 'all'; S.mode = 'drill'; paintModes();
+        S.cardFilter = c.i; S.filter = 'all'; S.hardOnly = false; S.flagOnly = false; S.reviewOnly = false; S.mode = 'drill'; paintModes();
         if (S.pool) { buildList(); renderDrill(); } else openDrill();
         window.scrollTo(0, 0);
       };
