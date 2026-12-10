@@ -115,6 +115,14 @@ table.tbl p.ln,table.tbl ul.lst>li,table.tbl ol.lst>li{font-size:calc(var(--fs) 
 html.al-left p.ln,html.al-left ul.lst>li,html.al-left ol.lst>li,
 html.al-left .qstem,html.al-left .qq{text-align:left}
 
+/* ── 들여쓰기(→ / ←) 시 불릿 자동 단계 전환 ─────────────── */
+ul.lst>li[data-ind="1"]{padding-left:17px;font-size:calc(var(--fs) - .7px)}
+ul.lst>li[data-ind="1"]:before{width:7px;height:1.8px;border-radius:1px;background:var(--accent);opacity:.55;top:.88em;left:3px}
+ul.lst>li[data-ind="2"]:before,ul.lst>li[data-ind="3"]:before,
+ul.lst ul.lst>li[data-ind="1"]:before,ul.lst ul.lst>li[data-ind="2"]:before{width:4.5px;height:4.5px;border-radius:50%;background:var(--accent);opacity:.45;top:.76em;left:4px}
+ul.lst ul.lst>li[data-ind="-1"]{padding-left:20px;font-size:calc(var(--fs) - .1px)}
+ul.lst ul.lst>li[data-ind="-1"]:before{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.9;top:.72em;left:3px}
+
 /* ── 목차 히어로: 닫힌 상태는 캡슐 한 줄 ───────────────────── */
 .toc-hero{
   margin:6px 0 6px;border-radius:22px;background:var(--bg-surface);

@@ -896,7 +896,7 @@ function line(node, id, act) {
   sp.innerHTML = decorate(html, { act: act, tab: S.tab });
   node.appendChild(sp);
   var ind = S.mine.ind[id] || 0;
-  if (ind) node.style.marginLeft = (ind * 15) + 'px';
+  if (ind) { node.style.marginLeft = (ind * 15) + 'px'; node.dataset.ind = String(ind); }
   var mn = S.mine.mn[id];
   if (mn) node.appendChild(el('span', 'mn', esc(mn))).dataset.mn = id;
 }
@@ -1140,7 +1140,10 @@ function indent(d) {
   var cur = S.mine.ind[id] || 0;
   var nx = Math.max(-2, Math.min(6, cur + d));
   S.mine.ind[id] = nx;
-  if (block) block.style.marginLeft = nx ? (nx * 15) + 'px' : '';
+  if (block) {
+    block.style.marginLeft = nx ? (nx * 15) + 'px' : '';
+    if (nx) block.dataset.ind = String(nx); else delete block.dataset.ind;
+  }
   save('ind:' + id, nx === 0 ? null : String(nx));
 }
 function saveLine(node) {
