@@ -1801,13 +1801,17 @@ function qCard(q) {
       Object.keys(q.wo).sort().forEach(function (k) {
         if (k === q.a || k === picked) return;
         var li = el('li');
+        li.dataset.hk = 'wo_' + k;
         li.innerHTML = '<b>' + k + '</b> ' + decorate(q.wo[k], { act: act });
         ul.appendChild(li);
+        paintHl(q.i, li, 'wo_' + k);
       });
       if (picked && q.wo[picked]) {
         var li2 = el('li', '');
+        li2.dataset.hk = 'wo_' + picked;
         li2.innerHTML = '<b style="color:var(--red)">' + picked + '</b> ' + decorate(q.wo[picked], { act: act });
         ul.insertBefore(li2, ul.firstChild);
+        paintHl(q.i, li2, 'wo_' + picked);
       }
       if (ul.children.length) why.appendChild(ul);
     }
