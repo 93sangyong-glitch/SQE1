@@ -47,7 +47,7 @@
   --ease:cubic-bezier(.2,.8,.2,1);
 
   --font:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR","Helvetica Neue",Arial,"Liberation Sans",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,"Liberation Mono",monospace;
+  --mono:"JetBrains Mono",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   --hand:'Gaegu','Nanum Pen',cursive;
 
   /* 본문 암기 강조는 파란 잉크 — 크롬(핑크)과 구분되는 '교과서 형광펜' 색 */
@@ -458,9 +458,10 @@ strong.lng{text-decoration:underline;text-decoration-thickness:1px;text-underlin
   vertical-align:1px;padding:0 2px;margin-right:2px;
 }
 .cl:empty{display:none}
-.kx{display:block;margin:5px 0 5px 2px}
-.kxi{display:block;padding-left:34px;position:relative;font-size:14.6px;line-height:1.65;color:var(--text-body)}
-.kxl{position:absolute;left:0;color:var(--accent-ink);font-family:var(--mono);font-size:10.5px;font-weight:600}
+.kx{display:block;margin:5px 0 5px 4px}
+.kxi{display:block;padding-left:16px;position:relative;font-size:14.6px;line-height:1.65;color:var(--text-body)}
+.kxi::before{content:"-";position:absolute;left:2px;color:var(--text-muted);font-weight:500}
+.kxl{position:static;color:inherit;font-family:inherit;font-size:inherit;font-weight:500;margin-right:4px}
 .dm{opacity:.74}
 .gt{
   border-bottom:1.5px dotted var(--accent-line);cursor:pointer;padding-bottom:.5px;

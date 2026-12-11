@@ -85,7 +85,7 @@ html[data-theme="dark"]{
   --ease:cubic-bezier(.2,.8,.2,1);
 
   --font:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR","Helvetica Neue",Arial,"Liberation Sans",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,"Liberation Mono",monospace;
+  --mono:"JetBrains Mono",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   --hand:'Gaegu','Nanum Pen',cursive;
 
   /* 본문 암기 강조는 파란 잉크 — 크롬(핑크)과 구분되는 '교과서 형광펜' 색 */
