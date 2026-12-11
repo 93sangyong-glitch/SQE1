@@ -2325,9 +2325,16 @@ function positionSelectionFabs() {
   var rRight = z === 1 ? rect.right : rect.right / z;
   var gap = 8;
   var h = 36;
-  var top = rBot + 10;
-  if (top + h > vh - 96) {
-    top = Math.max(58, rTop - h - 12);
+  var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  var top;
+  if (isTouch) {
+    top = rTop - h - 14;
+    if (top < 62) top = Math.min(vh - 96 - h, rBot + 56);
+  } else {
+    top = rBot + 10;
+    if (top + h > vh - 96) {
+      top = Math.max(58, rTop - h - 12);
+    }
   }
   var wHl = showHl ? (hl.offsetWidth || 92) : 0;
   var wSg = showSg ? (sg.offsetWidth || 102) : 0;
