@@ -1835,7 +1835,9 @@ document.addEventListener('keydown', function (e) {
 });
 document.addEventListener('beforeinput', function (e) {
   if (!S.editing || !S.sel) return;
-  if (e.inputType && e.inputType.indexOf('history') === 0) return;
+  var it = e.inputType || '';
+  if (it === 'insertParagraph') { e.preventDefault(); enterLine(); return; }   // keydown이 안 오는 브라우저(iOS) 대비
+  if (it.indexOf('history') === 0) return;
   var id = S.sel.dataset.id;
   var last = S.hist[S.hist.length - 1];
   if (!last || last.t !== 'html' || last.id !== id || !S._typeAt || (Date.now() - S._typeAt) > 900) snap();
