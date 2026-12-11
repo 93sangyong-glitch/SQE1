@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="apple-touch-icon-512.png">
 <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="style2.css?v=20261211b">
+<link rel="stylesheet" href="style2.css?v=20261211c">
 <!-- the first screen never waits for a script injection -->
 <script src="d-meta.js"></script>
 <script src="d-secq.js"></script>
@@ -26,7 +26,7 @@
 <header id="top" class="topwrap">
   <div class="topbar">
     <button id="subjBtn" class="ttl" aria-label="과목 선택">
-      <span class="t"><i class="mark" aria-hidden="true"></i><span class="tt">SQE1 스튜디오</span></span>
+      <span class="t"><img class="mark-img" src="c-d-orig.png" alt="" aria-hidden="true" style="width:24px;height:24px;object-fit:contain;flex:none;display:block"><span class="tt">SQE1 스튜디오</span></span>
       <span class="sub"><b id="subjName">BLP</b><i>·</i><span id="crumb" class="crumb"></span></span>
     </button>
     <div class="tacts">
@@ -109,6 +109,13 @@
 </div>
 
 <a id="suggestBtn" class="suggest-fab" href="prompt:SQE1 스튜디오에서 방금 드래그한 부분 수정 제안할게요." hidden>💡 수정 제안</a>
+<div id="fmtFab" class="fmt-fab" role="toolbar" aria-label="선택 영역 서식" hidden>
+  <button type="button" data-f="b" aria-label="굵게" title="굵게 (Ctrl+B)">B</button>
+  <button type="button" data-f="hl" aria-label="핵심어 강조" title="핵심어 강조 (Ctrl+H)">강조</button>
+  <button type="button" data-f="kw" aria-label="함정 표시" title="함정·부정 표시">함정</button>
+  <span class="sepv" aria-hidden="true"></span>
+  <button type="button" data-f="del" aria-label="선택 삭제" title="선택한 부분 지우기">삭제</button>
+</div>
 <button id="hlBtn" class="hl-fab" hidden>🖍️ 형광펜</button>
 <button id="hlDelBtn" class="hl-fab" hidden>🗑️ 형광펜 지우기</button>
 <button id="backToQBtn" class="back-q-fab" hidden>← 문제로 돌아가기</button>
@@ -135,6 +142,6 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="app.js?v=20261211b"></script>
+<script src="app.js?v=20261211c"></script>
 </body>
 </html>

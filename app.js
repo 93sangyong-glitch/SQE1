@@ -24,7 +24,7 @@ var TABS = [], TABMAP = {};
 var S = {
   lang: 'ko', mode: 'read', tab: 'tab1', sec: null,
   meta: null, data: null, cards: null, gloss: null, stat: null,
-  mine: { ed: {}, mn: {}, ind: {}, add: {}, prog: {}, flags: {}, hl: {}, srs: {} },
+  mine: { ed: {}, mn: {}, ind: {}, add: {}, del: {}, mv: {}, prog: {}, flags: {}, hl: {}, srs: {} },
   pend: {}, xo: {}, hl: {}, flagOnly: false, hardOnly: false,
   kv: null, kvRaw: null,
   ready: false, synced: false, pending: 0, booted: false,
@@ -112,7 +112,7 @@ function syncBadge() {
 }
 
 function bucket(kv) {
-  var out = { ed: {}, mn: {}, ind: {}, add: {}, prog: {}, flags: {}, hl: {}, srs: {} };
+  var out = { ed: {}, mn: {}, ind: {}, add: {}, del: {}, mv: {}, prog: {}, flags: {}, hl: {}, srs: {} };
   Object.keys(kv || {}).forEach(function (k) {
     var p = k.slice(0, k.indexOf(':')), key = k.slice(k.indexOf(':') + 1);
     if (p === 'add') { try { out.add[key] = JSON.parse(kv[k]); } catch (e) {} }
@@ -153,10 +153,12 @@ function boot() {
   var cached = readCache();
   if (cached) {
     S.kv = cached;
-    try { S.mine = bucket(cached); } catch (e) { S.mine = { ed: {}, mn: {}, ind: {}, add: {}, prog: {}, flags: {}, hl: {}, srs: {} }; }
+    try { S.mine = bucket(cached); } catch (e) { S.mine = { ed: {}, mn: {}, ind: {}, add: {}, del: {}, mv: {}, prog: {}, flags: {}, hl: {}, srs: {} }; }
   } else {
     S.kv = {};
   }
+  if (!S.mine.del) S.mine.del = {};
+  if (!S.mine.mv) S.mine.mv = {};
   gameInit();
 
   // ② 앱을 열면 언제나 '읽기'로 시작 (이전 모드 복원 안 함)
@@ -693,6 +695,8 @@ function renderRead() {
   updateMini();
   paintGame();
   paintReadHl();
+  applyMoves();
+  pruneEmptyLists(v);
   trackLines();
   setTimeout(function () { S.posLock = false; }, 420);
 }
@@ -826,12 +830,14 @@ function renderBlocks(host, blocks, act) {
   (blocks || []).forEach(function (b) {
     var n;
     if (b.t === 'h') {
+      if (b.l && S.mine.del && S.mine.del[b.l]) return;
       n = el('h' + (b.v === 4 ? '4' : '3'), 'sh');
       line(n, b.l, act);
       headNum(n);
       host.appendChild(n);
       insertAdds(n);
     } else if (b.t === 'p') {
+      if (b.l && S.mine.del && S.mine.del[b.l]) return;
       n = el('p', 'ln');
       line(n, b.l, act);
       host.appendChild(n);
@@ -881,6 +887,7 @@ function renderBlocks(host, blocks, act) {
 }
 function renderItems(list, items, os, act) {
   (items || []).forEach(function (it, i) {
+    if (it.l && S.mine.del && S.mine.del[it.l]) return;   /* 사용자가 지운 줄 */
     var li = el('li', '');
     line(li, it.l, act);
     if (it.k) {
@@ -914,6 +921,11 @@ function line(node, id, act) {
   if (ind) { node.style.marginLeft = (ind * 22) + 'px'; node.dataset.ind = String(ind); }
   var mn = S.mine.mn[id];
   if (mn) node.appendChild(el('span', 'mn', esc(mn))).dataset.mn = id;
+  if (ed) {
+    var em = el('span', 'edmark', '수정됨');
+    em.setAttribute('aria-hidden', 'true');
+    node.appendChild(em);
+  }
 }
 /* 제목 앞 "A." · "1." 을 작은 핑크 배지로 (화면 표시용 — 저장 데이터는 그대로) */
 function headNum(node) {
@@ -933,18 +945,10 @@ function headNum(node) {
 function insertAdds(node) {
   var id = node.dataset.bid, adds = S.mine.add && S.mine.add[id];
   if (!adds || !adds.length) return;
-  var tag = node.tagName === 'LI' ? 'li' : (node.tagName === 'P' ? 'p' : null);
   var last = node;
   adds.forEach(function (a) {
-    var sib;
-    if (tag) { sib = el(tag, tag === 'li' ? 'ln-extra' : 'ln ln-extra'); }
-    else { sib = el('p', 'ln ln-extra'); }
-    var sp = el('span', 'lt');
-    sp.dataset.id = a.i;
-    sp.innerHTML = decorate(a.h || '', {});
-    sib.appendChild(sp);
-    sib.dataset.bid = a.i;
-    sib.dataset.added = '1';
+    if (!a || !a.i) return;
+    var sib = buildAddSibling(node, a, id);
     last.parentNode.insertBefore(sib, last.nextSibling);
     last = sib;
   });
@@ -1009,6 +1013,113 @@ document.addEventListener('click', function (ev) {
 });
 
 /* ------------------------------------------------------------------ edit mode */
+/* 2026-12-11 · 노션식 줄 편집 업그레이드
+   Enter → 커서 자리에서 줄 나누기(줄 끝이면 새 불릿) · 줄 머리 Backspace → 윗줄과 병합/빈 줄 삭제
+   편집 바 → ↑ ↓ 순서 이동 · 줄 삭제 · 원본 복원 · 드래그 위 플로팅 서식 바 · PC 단축키
+   바뀐 내용은 S.mine(ed/add/ind/del/mv)에 남아 새로고침·다른 기기에서도 이어진다. */
+var MINE_BUCKETS = { ed: 0, mn: 0, ind: 0, add: 1, del: 0, mv: 0 };
+var LID_SEQ = 0;
+
+function newLineId() {
+  LID_SEQ++;
+  return 'x' + Date.now().toString(36) + LID_SEQ.toString(36);
+}
+function lineBlockOf(node) { return (node && node.closest) ? node.closest('[data-bid]') : null; }
+function lineBlockById(id) {
+  if (!id) return null;
+  var sp = $('.lt[data-id="' + id + '"]');
+  return sp ? sp.closest('[data-bid]') : null;
+}
+function isAddBlock(b) { return !!(b && b.dataset && b.dataset.added === '1'); }
+function addParentIdOf(block) {
+  if (!isAddBlock(block)) return '';
+  if (block.dataset.padd) return block.dataset.padd;
+  var p = block.previousElementSibling;
+  while (p && p.dataset && p.dataset.added === '1') p = p.previousElementSibling;
+  return (p && p.dataset && p.dataset.bid) ? p.dataset.bid : '';
+}
+function addEntryOf(block) {
+  var pid = addParentIdOf(block), id = block.dataset.bid;
+  var list = (S.mine.add && S.mine.add[pid]) || [];
+  for (var i = 0; i < list.length; i++) if (list[i] && list[i].i === id) return { pid: pid, list: list, idx: i, e: list[i] };
+  return null;
+}
+function saveAdds(pid, list) {
+  if (!pid) return;
+  if (list && list.length) { S.mine.add[pid] = list; save('add:' + pid, JSON.stringify(list)); }
+  else { delete S.mine.add[pid]; save('add:' + pid, null); }
+}
+function sibBlock(block, dir) {
+  var n = dir < 0 ? block.previousElementSibling : block.nextElementSibling;
+  while (n && !(n.dataset && n.dataset.bid)) n = dir < 0 ? n.previousElementSibling : n.nextElementSibling;
+  return n || null;
+}
+/* 화면 장식(절 번호·메모·각주·형광펜)을 걷어내고 저장할 html만 남긴다 */
+function cleanDeep(c) {
+  $$('.hn', c).forEach(function (m) { m.remove(); });
+  $$('mark.hmk', c).forEach(function (m) {
+    var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m);
+  });
+  $$('.mn[data-mn]', c).forEach(function (m) { m.remove(); });
+  $$('.edmark', c).forEach(function (m) { m.remove(); });
+  $$('svg', c).forEach(function (m) { m.remove(); });
+  $$('.sref', c).forEach(function (s) {
+    var t = document.createTextNode(s.textContent);
+    s.parentNode.replaceChild(t, s);
+  });
+  $$('.gt', c).forEach(function (s) { s.classList.remove('gt'); if (!s.getAttribute('class')) s.removeAttribute('class'); delete s.dataset.g; });
+  c.normalize();
+  return c.innerHTML.trim();
+}
+function stripDecor(node) {
+  $$('.hn, .mn[data-mn], .edmark', node).forEach(function (m) { if (m.parentNode) m.parentNode.removeChild(m); });
+}
+/* 사용자가 만든 줄 하나를 화면에 세운다 — insertAdds와 새 줄 만들기가 같은 모양을 쓴다 */
+function buildAddSibling(block, entry, pid) {
+  var tag = block.tagName === 'LI' ? 'li' : (block.tagName === 'P' ? 'p' : null);
+  var sib = el(tag || 'p', tag === 'li' ? 'ln-extra' : 'ln ln-extra');
+  var sp = el('span', 'lt');
+  sp.dataset.id = entry.i;
+  sp.innerHTML = decorate(S.mine.ed[entry.i] || entry.h || '', {});
+  sib.appendChild(sp);
+  sib.dataset.bid = entry.i;
+  sib.dataset.added = '1';
+  sib.dataset.padd = pid || '';
+  var ind = S.mine.ind[entry.i] || 0;
+  if (ind) { sib.style.marginLeft = (ind * 22) + 'px'; sib.dataset.ind = String(ind); }
+  return sib;
+}
+/* ── 되돌리기용 스냅숏: 편집에 관계된 버킷만 담는다 ─────────────────── */
+function mineSnap() {
+  var o = {};
+  Object.keys(MINE_BUCKETS).forEach(function (k) { o[k] = S.mine[k] || {}; });
+  return JSON.stringify(o);
+}
+function mineValStr(p, v) {
+  if (v == null) return null;
+  return MINE_BUCKETS[p] ? JSON.stringify(v) : String(v);
+}
+function mineRestore(snapStr) {
+  var b; try { b = JSON.parse(snapStr); } catch (e) { return false; }
+  Object.keys(MINE_BUCKETS).forEach(function (p) {
+    var cur = S.mine[p] || {}, nxt = b[p] || {}, all = {};
+    Object.keys(cur).forEach(function (k) { all[k] = 1; });
+    Object.keys(nxt).forEach(function (k) { all[k] = 1; });
+    Object.keys(all).forEach(function (k) {
+      var cv = mineValStr(p, cur[k]), nv = mineValStr(p, nxt[k]);
+      if (cv === nv) return;
+      if (nxt[k] == null) delete S.mine[p][k]; else S.mine[p][k] = nxt[k];
+      save(p + ':' + k, nv);
+    });
+  });
+  return true;
+}
+function snapMine(id) {
+  S.hist.push({ t: 'snap', s: mineSnap(), id: id || (S.sel ? S.sel.dataset.id : '') });
+  if (S.hist.length > 60) S.hist.shift();
+  S.redoStack.length = 0;
+}
+
 function enterEdit() {
   S.editing = true;
   document.body.classList.add('editing');
@@ -1017,7 +1128,10 @@ function enterEdit() {
 }
 function exitEdit() {
   if (S.sel) saveLine(S.sel);
+  pruneEmptyAdds();
   S.editing = false;
+  S._selRange = null;
+  hideFmtFab();
   document.body.classList.remove('editing');
   $$('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); });
   $$('.pick').forEach(function (n) { n.classList.remove('pick'); });
@@ -1027,17 +1141,33 @@ function exitEdit() {
   renderRead();
   updateMini();
 }
+/* 비어 있는 채로 남은 '추가한 줄'은 나갈 때 걷어낸다 */
+function pruneEmptyAdds() {
+  var dirty = false;
+  Object.keys(S.mine.add || {}).forEach(function (pid) {
+    var list = S.mine.add[pid] || [], keep = [];
+    list.forEach(function (e) {
+      if (!e || !e.i) return;
+      var t = String(e.h || '').replace(/<br\s*\/?>/gi, '').replace(/&nbsp;/g, ' ')
+        .replace(/<[^>]+>/g, '').trim();
+      if (t) keep.push(e);
+      else { delete S.mine.ed[e.i]; save('ed:' + e.i, null); dirty = true; }
+    });
+    if (keep.length !== list.length) { saveAdds(pid, keep); dirty = true; }
+  });
+  return dirty;
+}
 function startEdit(span) {
   if (!span) return;
   if (S.sel === span) {
-    if (span.getAttribute('contenteditable') !== 'true') {
-      span.setAttribute('contenteditable', 'true');
-      span.focus();
-    }
+    if (span.getAttribute('contenteditable') !== 'true') span.setAttribute('contenteditable', 'true');
+    try { span.focus(); } catch (e) {}
+    hideFmtFab();
     return;
   }
   if (S.sel && S.sel !== span) saveLine(S.sel);
   S.sel = span;
+  S._selRange = null;
   $$('.pick').forEach(function (x) { x.classList.remove('pick'); });
   span.classList.add('pick');
   span.setAttribute('contenteditable', 'true');
@@ -1052,48 +1182,55 @@ function startEdit(span) {
       selNow.addRange(r);
     } catch (e) {}
   }
+  hideFmtFab();
   showBar('edit');
+}
+function hideFmtFab() {
+  var bar = $('#fmtFab');
+  if (bar && !bar.hidden) bar.hidden = true;
 }
 function showBar(kind) {
   var bar = $('#bar'), tools = $('#barTools'), hint = $('#barHint');
+  if (!bar || !tools) return;
   bar.hidden = false;
   document.body.classList.add('baron');
   tools.innerHTML = '';
   if (kind === 'select') {
-    hint.innerHTML = '<span><b>편집</b> — 고칠 줄을 누르세요</span>';
+    hint.innerHTML = '<span><b>편집</b> — 고칠 줄을 누르세요</span><span>Enter 새 줄 · Backspace 합치기</span>';
     var done = btn('편집 끝', function () { exitEdit(); });
     done.className = 'grow';
     tools.appendChild(done);
     return;
   }
   var id = S.sel ? S.sel.dataset.id : '';
-  hint.innerHTML = '<span><b>' + esc(id) + '</b></span>';
-  tools.appendChild(btn('B', function () { fmt('b'); }, '굵게'));
-  tools.appendChild(btn('강조', function () { fmt('hl'); }, '핵심어 강조'));
+  var edited = !!(S.sel && S.mine.ed[id]);
+  hint.innerHTML = '<span><b>' + esc(id) + '</b>' + (edited ? ' · 수정됨' : '') + '</span>' +
+    '<span>Ctrl+B 굵게 · Ctrl+H 강조 · Tab 들여쓰기</span>';
+  tools.appendChild(btn('B', function () { fmt('b'); }, '굵게 (Ctrl+B)'));
+  tools.appendChild(btn('강조', function () { fmt('hl'); }, '핵심어 강조 (Ctrl+H)'));
   tools.appendChild(btn('함정', function () { fmt('kw'); }, '함정·부정 표시'));
-  tools.appendChild(btn('x²', function () { fmt('eg'); }));
+  tools.appendChild(btn('x²', function () { fmt('eg'); }, '영문 병기'));
   tools.appendChild(sep());
   tools.appendChild(btn('△', function () { insertSym('△ '); }, '세모 표시 넣기'));
   tools.appendChild(btn('①', function () { insertCircled(); }, '원문자(①②③…) 넣기'));
   tools.appendChild(sep());
-  tools.appendChild(btn('→', function () { indent(1); }, '하위 불릿'));
-  tools.appendChild(btn('←', function () { indent(-1); }, '상위 불릿'));
+  tools.appendChild(btn('→', function () { indent(1); }, '하위 불릿 (Tab)'));
+  tools.appendChild(btn('←', function () { indent(-1); }, '상위 불릿 (Shift+Tab)'));
   tools.appendChild(sep());
-  tools.appendChild(btn('메모', function () { editMemo(id); }));
-  tools.appendChild(btn('선택 삭제', function () {
-    if (!S.sel) return;
-    var s = getSelection();
-    if (s && s.rangeCount && !s.isCollapsed && S.sel.contains(s.anchorNode)) {
-      s.deleteContents();
-      saveLine(S.sel);
-    } else {
-      toast('지울 글자를 먼저 드래그하세요');
-    }
-  }, '드래그한 부분 지우기'));
-  tools.appendChild(btn('줄 나누기', function () { splitLine(); }));
+  tools.appendChild(btn('메모', function () { editMemo(id); }, '여백 메모'));
+  tools.appendChild(btn('선택 삭제', function () { deleteSelection(); }, '드래그한 부분 지우기'));
+  tools.appendChild(btn('줄 나누기', function () { enterLine(); }, '커서 자리에서 줄 나누기 (Enter)'));
   tools.appendChild(sep());
-  tools.appendChild(btn('↶', function () { undo(); }, '되돌리기'));
-  tools.appendChild(btn('↷', function () { redo(); }, '재실행'));
+  tools.appendChild(btn('↑', function () { moveLine(-1); }, '이 줄을 위로'));
+  tools.appendChild(btn('↓', function () { moveLine(1); }, '이 줄을 아래로'));
+  tools.appendChild(btn('줄 삭제', function () { deleteLine(); }, '이 줄 지우기'));
+  var rb = btn('원본 복원', function () { restoreLine(); }, '이 줄을 원래 문장으로 되돌리기');
+  rb.className = 'restore' + (edited ? ' on' : '');
+  rb.disabled = !edited;
+  tools.appendChild(rb);
+  tools.appendChild(sep());
+  tools.appendChild(btn('↶', function () { undo(); }, '되돌리기 (Ctrl+Z)'));
+  tools.appendChild(btn('↷', function () { redo(); }, '재실행 (Ctrl+Shift+Z)'));
   var b2 = btn('완료', function () { saveLine(S.sel); exitEdit(); });
   b2.className = 'grow';
   tools.appendChild(b2);
@@ -1107,51 +1244,149 @@ function btn(label, fn, title) {
 }
 function sep() { return el('span', 'sepv'); }
 function hideBar() { $('#bar').hidden = true; document.body.classList.remove('baron'); }
+function paintRestoreBtn() {
+  var b = $('#barTools .restore');
+  if (!b) return;
+  var on = !!(S.sel && S.mine.ed[S.sel.dataset.id]);
+  b.disabled = !on;
+  b.className = 'restore' + (on ? ' on' : '');
+}
 
 function snap() {
   if (!S.sel) return;
-  S.hist.push({ id: S.sel.dataset.id, html: S.sel.innerHTML });
+  S.hist.push({ t: 'html', id: S.sel.dataset.id, html: S.sel.innerHTML });
   if (S.hist.length > 80) S.hist.shift();
   S.redoStack.length = 0;
 }
 function undo() {
   var h = S.hist.pop();
   if (!h) return toast('되돌릴 것이 없어요');
+  if (h.t === 'snap') {
+    S.redoStack.push({ t: 'snap', s: mineSnap(), id: h.id });
+    mineRestore(h.s);
+    rerenderTo(h.id);
+    toast('되돌렸어요');
+    return;
+  }
+  if (h.t === 'html') {
+    var node0 = S.sel && S.sel.dataset.id === h.id ? S.sel : $('.lt[data-id="' + h.id + '"]');
+    if (!node0) return;
+    S.redoStack.push({ t: 'html', id: h.id, html: node0.innerHTML });
+    node0.innerHTML = h.html;
+    saveLine(node0);
+    return;
+  }
   var node = S.sel && S.sel.dataset.id === h.id ? S.sel : $('.lt[data-id="' + h.id + '"]');
   if (!node) return;
-  S.redoStack.push({ id: h.id, html: node.innerHTML });
+  S.redoStack.push({ t: 'html', id: h.id, html: node.innerHTML });
   node.innerHTML = h.html;
-  if (node === S.sel) { S.mine.ed[h.id] = h.html; save('ed:' + h.id, h.html); }
+  saveLine(node);
 }
 function redo() {
   var h = S.redoStack.pop();
-  if (!h || !S.sel) return;
-  S.hist.push({ id: h.id, html: S.sel.innerHTML });
-  S.sel.innerHTML = h.html;
-  S.mine.ed[h.id] = h.html; save('ed:' + h.id, h.html);
+  if (!h) return toast('다시 실행할 것이 없어요');
+  if (h.t === 'snap') {
+    S.hist.push({ t: 'snap', s: mineSnap(), id: h.id });
+    mineRestore(h.s);
+    rerenderTo(h.id);
+    return;
+  }
+  var node = (S.sel && S.sel.dataset.id === h.id) ? S.sel : $('.lt[data-id="' + h.id + '"]');
+  if (!node) return;
+  S.hist.push({ t: 'html', id: h.id, html: node.innerHTML });
+  node.innerHTML = h.html;
+  saveLine(node);
+}
+function rerenderTo(id) {
+  rerender();
+  if (!S.editing) return;
+  if (id && focusLine(id, true)) return;
+  S.sel = null;
+  showBar('select');
+  hideFmtFab();
+}
+function focusLine(id, atEnd) {
+  var block = lineBlockById(id);
+  if (!block) return false;
+  var sp = block.querySelector('.lt');
+  if (!sp) return false;
+  startEdit(sp);
+  var sel = window.getSelection ? window.getSelection() : null;
+  if (sel && atEnd) {
+    try {
+      var r = document.createRange();
+      r.selectNodeContents(sp);
+      r.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    } catch (e) {}
+  }
+  try { sp.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+  return true;
+}
+
+/* ── 선택 영역 (플로팅 바가 떠 있는 동안에도 살아 있게) ─────────────── */
+function selRange() {
+  var sel = window.getSelection ? window.getSelection() : null;
+  if (!sel || !sel.rangeCount) return null;
+  var r = sel.getRangeAt(0);
+  if (r.collapsed && S._selRange && S._selRange.startContainer && (!S.sel || S.sel.contains(S._selRange.startContainer))) {
+    return S._selRange;
+  }
+  return r;
 }
 function wrapSelection(tag, cls) {
-  var sel = getSelection();
-  if (!sel.rangeCount || sel.isCollapsed) return false;
-  var r = sel.getRangeAt(0);
-  var frag = r.extractContents();
-  var w = document.createElement(tag);
-  if (cls) w.className = cls;
-  w.appendChild(frag);
-  if (!w.textContent.trim()) { r.insertNode(frag); return false; }
-  r.insertNode(w);
-  sel.removeAllRanges();
-  var rr = document.createRange();
-  rr.selectNodeContents(w);
-  sel.addRange(rr);
+  var r0 = selRange();
+  if (!r0 || r0.collapsed) return false;
+  try {
+    var r = r0.cloneRange();
+    var frag = r.extractContents();
+    var w = document.createElement(tag);
+    if (cls) w.className = cls;
+    w.appendChild(frag);
+    if (!w.textContent.trim()) { r.insertNode(frag); return false; }
+    r.insertNode(w);
+    var sel = getSelection();
+    var rr = document.createRange();
+    rr.selectNodeContents(w);
+    sel.removeAllRanges();
+    sel.addRange(rr);
+    S._selRange = rr.cloneRange();
+    return true;
+  } catch (e) { return false; }
+}
+/* 선택이 다른 줄에 있어도 그 줄을 편집 대상으로 데려온다 (드래그 범위는 그대로) */
+function adoptLine(span) {
+  if (!span) return false;
+  if (S.sel === span) { span.setAttribute('contenteditable', 'true'); return true; }
+  if (S.sel) saveLine(S.sel);
+  var keep = S._selRange;
+  S.sel = span;
+  $$('.pick').forEach(function (x) { x.classList.remove('pick'); });
+  span.classList.add('pick');
+  span.setAttribute('contenteditable', 'true');
+  try { span.focus({ preventScroll: true }); } catch (e) { try { span.focus(); } catch (e2) {} }
+  if (keep) {
+    try {
+      var s = getSelection();
+      s.removeAllRanges();
+      s.addRange(keep);
+      S._selRange = keep;
+    } catch (e) {}
+  }
+  showBar('edit');
   return true;
 }
 function fmt(kind) {
+  var r0 = selRange();
+  var hostNode = r0 ? r0.startContainer : null;
+  var hostEl = hostNode && (hostNode.nodeType === 1 ? hostNode : hostNode.parentElement);
+  var hostLt = hostEl && hostEl.closest ? hostEl.closest('.lt[data-id]') : null;
+  if (hostLt && hostLt !== S.sel) adoptLine(hostLt);
   if (!S.sel) return;
   snap();
-  var sel = getSelection();
-  var host = sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
-  var hl = host && (host.nodeType === 1 ? host : host.parentElement);
+  r0 = selRange();
+  var hl = hostEl || (r0 ? (r0.startContainer.nodeType === 1 ? r0.startContainer : r0.startContainer.parentElement) : null);
   var strong = hl && hl.closest ? hl.closest('strong') : null;
   if (kind === 'b') {
     if (strong) { strong.className = ''; strong.removeAttribute('class'); }
@@ -1165,6 +1400,7 @@ function fmt(kind) {
     else if (!wrapSelection('sup', 'eg')) return;
   }
   saveLine(S.sel);
+  paintRestoreBtn();
 }
 function unwrapNode(n) {
   var p = n.parentNode;
@@ -1186,30 +1422,40 @@ function indent(d) {
   save('ind:' + id, nx === 0 ? null : String(nx));
 }
 function saveLine(node) {
-  if (!node || !node.dataset.id) return;
+  if (!node || !node.dataset || !node.dataset.id) return;
   var id = node.dataset.id;
   var html = cleanEditable(node);
+  var block = node.closest ? node.closest('[data-bid]') : null;
+  if (block && isAddBlock(block)) {
+    var ent = addEntryOf(block);
+    if (ent) {
+      if (ent.e.h !== html) { ent.e.h = html; saveAdds(ent.pid, ent.list); }
+      return;
+    }
+  }
   var base = S.data && S.data.ln[id];
   var orig = base ? (base[S.lang === 'ko' ? 'k' : 'e'] || base.e) : '';
   if (html === orig || !html) { delete S.mine.ed[id]; save('ed:' + id, null); }
   else { S.mine.ed[id] = html; save('ed:' + id, html); }
+  if (block) setEditedMark(block, !!S.mine.ed[id]);
+  paintRestoreBtn();
+}
+function setEditedMark(block, on) {
+  if (!block) return;
+  var m = null;
+  for (var i = 0; i < block.children.length; i++) {
+    if (block.children[i].classList.contains('edmark')) { m = block.children[i]; break; }
+  }
+  if (on && !m) {
+    m = el('span', 'edmark', '수정됨');
+    m.setAttribute('aria-hidden', 'true');
+    block.appendChild(m);
+  } else if (!on && m) { m.remove(); }
 }
 function cleanEditable(node) {
   var c = node.cloneNode(true);
-  $$('.hn', c).forEach(function (m) { m.remove(); });
-  $$('mark.hmk', c).forEach(function (m) {
-    var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m);
-  });
-  $$('.mn[data-mn]', c).forEach(function (m) { m.remove(); });
-  $$('svg', c).forEach(function (m) { m.remove(); });
-  $$('.sref', c).forEach(function (s) {
-    var t = document.createTextNode(s.textContent);
-    s.parentNode.replaceChild(t, s);
-  });
-  $$('.gt', c).forEach(function (s) { s.classList.remove('gt'); if (!s.getAttribute('class')) s.removeAttribute('class'); delete s.dataset.g; });
   c.removeAttribute('contenteditable');
-  c.normalize();
-  return c.innerHTML.trim();
+  return cleanDeep(c);
 }
 function insertSym(txt) {
   if (!S.sel) return;
@@ -1249,28 +1495,281 @@ function insertCircled() {
   var next = syms[(maxIdx + 1) % syms.length];
   insertSym(next + ' ');
 }
-function splitLine() {
+/* Enter — 커서 자리에서 줄을 나누고, 줄 끝이면 새 불릿을 만든 뒤 새 줄로 커서를 옮긴다 */
+function enterLine() {
   if (!S.sel) return;
+  var block = lineBlockOf(S.sel);
+  if (!block || !block.parentNode) return;
   var sel = getSelection();
-  if (!sel.rangeCount) return;
+  if (!sel || !sel.rangeCount) return;
   var r = sel.getRangeAt(0);
-  var tail = document.createRange();
-  tail.setStart(r.endContainer, r.endOffset);
-  tail.setEndAfter(S.sel.lastChild || S.sel);
-  var frag = tail.extractContents();
+  if (!r.collapsed) r.deleteContents();
+  var frag;
+  try {
+    var tail = document.createRange();
+    tail.setStart(r.endContainer, r.endOffset);
+    tail.setEndAfter(S.sel.lastChild || S.sel);
+    frag = tail.extractContents();
+  } catch (e) { return; }
   var tmp = el('div');
   tmp.appendChild(frag);
-  var html = tmp.innerHTML.replace(/^(\s|<br\s*\/?>)+/i, '').trim();
-  if (!html) return toast('나눌 내용이 없어요 — 커서를 문장 중간에 두세요');
-  var id = S.sel.dataset.id;
-  var list = S.mine.add[id] || [];
-  var nid = 'x' + Date.now().toString(36);
-  list.push({ i: nid, h: html });
-  S.mine.add[id] = list;
-  save('add:' + id, JSON.stringify(list));
+  var html = cleanDeep(tmp);
+  /* 머리 쪽이 비었으면 <br>을 남겨 '빈 줄'로 저장한다 — 원문이 되살아나지 않게 */
+  if (!String(S.sel.textContent || '').replace(/\u200b/g, '').trim() && !S.sel.querySelector('strong, em, sup')) {
+    S.sel.innerHTML = '<br>';
+  }
+  var pid = isAddBlock(block) ? addParentIdOf(block) : block.dataset.bid;
+  var list = (S.mine.add && S.mine.add[pid]) || [];
+  var entry = { i: newLineId(), h: html || '' };
+  var idx = 0;
+  if (isAddBlock(block)) {
+    var ent = addEntryOf(block);
+    idx = ent ? ent.idx + 1 : list.length;
+  }
+  list.splice(idx, 0, entry);
+  saveAdds(pid, list);
+  var sib = buildAddSibling(block, entry, pid);
+  block.parentNode.insertBefore(sib, block.nextSibling);
   saveLine(S.sel);
-  renderRead();
-  toast('줄을 나눴어요');
+  var sp = sib.querySelector('.lt');
+  startEdit(sp);
+  try {
+    var rr = document.createRange();
+    rr.selectNodeContents(sp);
+    rr.collapse(true);
+    var z = getSelection();
+    z.removeAllRanges();
+    z.addRange(rr);
+  } catch (e) {}
+  try { sib.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+  showBar('edit');
+}
+/* 예전 이름 그대로 — 편집 바의 '줄 나누기'는 enterLine이 한다 */
+function splitLine() { enterLine(); }
+/* 줄 머리에서 Backspace — 빈 줄이면 지우고, 내용이 있으면 윗줄 끝에 붙인다 */
+function caretAtLineStart() {
+  if (!S.sel) return false;
+  var sel = window.getSelection ? window.getSelection() : null;
+  if (!sel || !sel.rangeCount) return false;
+  var r = sel.getRangeAt(0);
+  if (!r.collapsed) return false;
+  if (!S.sel.contains(r.startContainer)) return false;
+  if (r.startContainer === S.sel) return r.startOffset === 0;
+  if (r.startOffset !== 0) return false;
+  var n = r.startContainer;
+  while (n && n !== S.sel) {
+    var p = n.parentNode;
+    if (!p) return false;
+    var c = p.firstChild;
+    while (c && c !== n) {
+      if (c.nodeType === 1 && !c.classList.contains('hn') && !c.classList.contains('edmark') && !c.classList.contains('mn')) return false;
+      if (c.nodeType === 3 && c.textContent.trim()) return false;
+      c = c.nextSibling;
+    }
+    n = p;
+  }
+  return n === S.sel;
+}
+function removeLineBlock(block) {
+  if (!block) return;
+  var id = block.dataset.bid;
+  var parent = block.parentNode;
+  if (isAddBlock(block)) {
+    var ent = addEntryOf(block);
+    if (ent) { ent.list.splice(ent.idx, 1); saveAdds(ent.pid, ent.list); }
+    else { S.mine.del[id] = '1'; save('del:' + id, '1'); }
+    delete S.mine.ed[id]; save('ed:' + id, null);
+  } else {
+    S.mine.del[id] = '1';
+    save('del:' + id, '1');
+    var mv = S.mine.mv || {};
+    Object.keys(mv).forEach(function (k) {
+      var v = String(mv[k] || ''), a = v.slice(v.indexOf(':') + 1);
+      if (k === id || a === id) { delete S.mine.mv[k]; save('mv:' + k, null); }
+    });
+  }
+  if (parent) parent.removeChild(block);
+  if (parent) pruneEmptyLists(parent.parentNode || parent);
+}
+function pruneEmptyLists(root) {
+  if (!root || !root.querySelectorAll) return;
+  for (var pass = 0; pass < 3; pass++) {
+    var left = 0;
+    $$('ul.lst, ol.lst', root).forEach(function (l) {
+      if (!l.children.length) { l.remove(); left++; }
+    });
+    if (!left) break;
+  }
+}
+function deleteSelection() {
+  var r0 = selRange();
+  var hostNode = r0 ? r0.startContainer : null;
+  var hostEl = hostNode && (hostNode.nodeType === 1 ? hostNode : hostNode.parentElement);
+  var hostLt = hostEl && hostEl.closest ? hostEl.closest('.lt[data-id]') : null;
+  if (hostLt && hostLt !== S.sel) adoptLine(hostLt);
+  if (!S.sel) return;
+  var r = selRange();
+  if (!r || r.collapsed) return toast('지울 글자를 먼저 드래그하세요');
+  try { r.deleteContents(); } catch (e) { return; }
+  saveLine(S.sel);
+  S._selRange = null;
+  hideFmtFab();
+}
+/* 편집 바 — 이 줄 지우기 */
+function deleteLine() {
+  if (!S.sel) return;
+  var block = lineBlockOf(S.sel);
+  if (!block) return;
+  var next = sibBlock(block, 1), prev = sibBlock(block, -1);
+  var focusId = next ? next.dataset.bid : (prev ? prev.dataset.bid : '');
+  snapMine(focusId);
+  removeLineBlock(block);
+  rerenderTo(focusId);
+  toast('줄을 지웠어요 · Ctrl+Z로 되돌리기');
+}
+/* 편집 바 — ↑ ↓ 순서 이동 */
+function moveLine(dir) {
+  if (!S.sel) return;
+  var block = lineBlockOf(S.sel);
+  if (!block || !block.parentNode) return;
+  var other = sibBlock(block, dir);
+  if (!other) return toast(dir < 0 ? '맨 위 줄이에요' : '맨 아래 줄이에요');
+  var id = block.dataset.bid;
+  snapMine(id);
+  if (dir < 0) block.parentNode.insertBefore(block, other);
+  else block.parentNode.insertBefore(other, block);
+  if (!S.mine.mv) S.mine.mv = {};
+  S.mine.mv[id] = (dir < 0 ? 'before:' : 'after:') + other.dataset.bid;
+  save('mv:' + id, S.mine.mv[id]);
+  syncAddOrder(isAddBlock(block) ? addParentIdOf(block) : '');
+  var sp = block.querySelector('.lt');
+  if (sp) { startEdit(sp); try { sp.focus(); } catch (e) {} }
+  showBar('edit');
+  toast(dir < 0 ? '한 줄 위로 옮겼어요' : '한 줄 아래로 옮겼어요');
+}
+/* 추가한 줄의 배열 순서를 화면 순서에 맞춘다 */
+function syncAddOrder(pid) {
+  if (!pid) return;
+  var arr = (S.mine.add && S.mine.add[pid]) || [];
+  if (arr.length < 2) return;
+  var byId = {};
+  arr.forEach(function (e) { if (e && e.i) byId[e.i] = e; });
+  var order = [];
+  var base = lineBlockById(pid);
+  var n = base ? base.nextElementSibling : null;
+  while (n && n.dataset && n.dataset.added === '1') {
+    if (byId[n.dataset.bid] && order.indexOf(byId[n.dataset.bid]) < 0) order.push(byId[n.dataset.bid]);
+    n = n.nextElementSibling;
+  }
+  arr.forEach(function (e) { if (order.indexOf(e) < 0) order.push(e); });
+  var a = order.map(function (e) { return e.i; }).join(','), b = arr.map(function (e) { return e.i; }).join(',');
+  if (a !== b) saveAdds(pid, order);
+}
+/* 편집 바 — 이 줄을 원래 문장으로 */
+function restoreLine() {
+  if (!S.sel) return;
+  var id = S.sel.dataset.id;
+  var block = lineBlockOf(S.sel);
+  if (isAddBlock(block)) return toast('직접 추가한 줄이에요 — 줄 삭제로 지울 수 있어요');
+  if (!S.mine.ed[id]) return toast('원래 문장 그대로예요');
+  snapMine(id);
+  delete S.mine.ed[id];
+  save('ed:' + id, null, 0);
+  rerenderTo(id);
+  toast('원본 문장으로 되돌렸어요');
+}
+/* 줄 머리 Backspace */
+function backspaceLine() {
+  if (!S.sel) return;
+  var block = lineBlockOf(S.sel);
+  if (!block || !block.parentNode) return;
+  var prev = sibBlock(block, -1);
+  var txt = String(S.sel.textContent || '').replace(/\u200b/g, '').trim();
+  if (!txt && !S.sel.querySelector('strong, em, sup')) {
+    var nxt = sibBlock(block, 1);
+    var fid = prev ? prev.dataset.bid : (nxt ? nxt.dataset.bid : '');
+    snapMine(fid);
+    removeLineBlock(block);
+    rerenderTo(fid);
+    return;
+  }
+  if (!prev) return;
+  var prevLt = prev.querySelector('.lt');
+  if (!prevLt) return;
+  snapMine(prev.dataset.bid);
+  stripDecor(S.sel);
+  var firstMoved = S.sel.firstChild;
+  while (S.sel.firstChild) prevLt.appendChild(S.sel.firstChild);
+  var pid = isAddBlock(block) ? addParentIdOf(block) : '';
+  removeLineBlock(block);
+  saveLine(prevLt);
+  var spBlock = lineBlockOf(prevLt);
+  if (spBlock) setEditedMark(spBlock, !!S.mine.ed[spBlock.dataset.bid]);
+  startEdit(prevLt);
+  if (firstMoved) {
+    try {
+      var rr = document.createRange();
+      rr.setStartBefore(firstMoved);
+      rr.collapse(true);
+      var z = getSelection();
+      z.removeAllRanges();
+      z.addRange(rr);
+    } catch (e) {}
+  }
+  showBar('edit');
+}
+/* 드래그 선택 위에 뜨는 미니 서식 바 */
+function updateFmtFab() {
+  var bar = $('#fmtFab');
+  if (!bar) return;
+  if (!S.editing || !S.mode || S.mode !== 'read') { hideFmtFab(); return; }
+  var sel = window.getSelection ? window.getSelection() : null;
+  if (!sel || !sel.rangeCount) { hideFmtFab(); return; }
+  var r = sel.getRangeAt(0);
+  if (r.collapsed) { hideFmtFab(); return; }
+  var hostNode = r.startContainer;
+  var hostEl = hostNode && (hostNode.nodeType === 1 ? hostNode : hostNode.parentElement);
+  var lt = hostEl && hostEl.closest ? hostEl.closest('#view .lt[data-id]') : null;
+  if (!lt) { hideFmtFab(); return; }
+  if (!String(sel.toString() || '').trim()) { hideFmtFab(); return; }
+  S._fabLine = lt;
+  var rect = r.getBoundingClientRect ? r.getBoundingClientRect() : null;
+  if ((!rect || (!rect.width && !rect.height)) && r.getClientRects) {
+    var rs = r.getClientRects();
+    if (rs && rs.length) rect = rs[rs.length - 1];
+  }
+  if (!rect || (!rect.width && !rect.height)) { hideFmtFab(); return; }
+  S._selRange = r.cloneRange();
+  var z = parseFloat(document.documentElement.style.zoom) || 1;
+  var vw = Math.min(document.documentElement.clientWidth || 390, (window.innerWidth || 390) / z);
+  var vh = Math.min(document.documentElement.clientHeight || 844, (window.innerHeight || 844) / z);
+  var rTop = rect.top / z, rBot = rect.bottom / z;
+  var rLeft = rect.left / z, rRight = rect.right / z;
+  bar.hidden = false;
+  var h = bar.offsetHeight || 40;
+  var w = bar.offsetWidth || 190;
+  var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  var top = rTop - h - 10;
+  if (top < 62) top = Math.min(vh - h - 14, rBot + (isTouch ? 54 : 10));
+  if (top < 62) top = 62;
+  var left = Math.round((rLeft + rRight) / 2 - w / 2);
+  if (left < 10) left = 10;
+  if (left + w > vw - 10) left = Math.max(10, vw - 10 - w);
+  bar.style.top = Math.round(top) + 'px';
+  bar.style.left = left + 'px';
+}
+/* 줄 순서·삭제를 그린 뒤 화면에 반영한다 (renderRead 끝에서 호출) */
+function applyMoves() {
+  var mv = S.mine.mv || {};
+  Object.keys(mv).forEach(function (id) {
+    var v = String(mv[id] || ''), i = v.indexOf(':');
+    if (i < 0) return;
+    var where = v.slice(0, i), aid = v.slice(i + 1);
+    var a = lineBlockById(id), b = lineBlockById(aid);
+    if (!a || !b || a === b || a.parentNode !== b.parentNode) return;
+    if (where === 'before') b.parentNode.insertBefore(a, b);
+    else b.parentNode.insertBefore(a, b.nextSibling);
+  });
 }
 function editMemo(id, chip) {
   if (!id) return toast('줄을 먼저 고르세요');
@@ -1319,13 +1818,28 @@ function editMemo(id, chip) {
 
 document.addEventListener('keydown', function (e) {
   if (!S.editing) return;
+  if (e.isComposing || e.keyCode === 229) return;   // 한글 조합 중에는 건드리지 않는다
   var mod = e.metaKey || e.ctrlKey;
-  if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
-  if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  var k = (e.key || '').toLowerCase();
+  if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && k === 'y') { e.preventDefault(); redo(); return; }
   if (e.key === 'Escape') { e.preventDefault(); exitEdit(); return; }
-  if (e.key === 'Tab') { e.preventDefault(); indent(e.shiftKey ? -1 : 1); return; }
-  if (e.key === 'Enter' && !mod) { e.preventDefault(); splitLine(); return; }
-  if (mod && e.key.toLowerCase() === 'b') { e.preventDefault(); fmt('b'); }
+  if (mod && k === 'b') { e.preventDefault(); fmt('b'); return; }
+  if (mod && k === 'h') { e.preventDefault(); fmt('hl'); return; }
+  if (e.altKey && (k === 'arrowup' || k === 'arrowdown')) {
+    e.preventDefault(); moveLine(k === 'arrowup' ? -1 : 1); return;
+  }
+  if (e.key === 'Enter' && !mod) { e.preventDefault(); enterLine(); return; }
+  if (e.key === 'Backspace' && !mod && S.sel && caretAtLineStart()) { e.preventDefault(); backspaceLine(); return; }
+  if (e.key === 'Tab' && !mod) { e.preventDefault(); indent(e.shiftKey ? -1 : 1); return; }
+});
+document.addEventListener('beforeinput', function (e) {
+  if (!S.editing || !S.sel) return;
+  if (e.inputType && e.inputType.indexOf('history') === 0) return;
+  var id = S.sel.dataset.id;
+  var last = S.hist[S.hist.length - 1];
+  if (!last || last.t !== 'html' || last.id !== id || !S._typeAt || (Date.now() - S._typeAt) > 900) snap();
+  S._typeAt = Date.now();
 });
 document.addEventListener('input', function (e) {
   if (!S.editing || !S.sel) return;
@@ -2334,7 +2848,7 @@ function updateSuggestFab() {
 }
 document.addEventListener('selectionchange', function () {
   clearTimeout(suggestTimer);
-  suggestTimer = setTimeout(function () { updateSuggestFab(); updateHlFab(); positionSelectionFabs(); }, 110);
+  suggestTimer = setTimeout(function () { updateSuggestFab(); updateHlFab(); positionSelectionFabs(); updateFmtFab(); }, 110);
 });
 
 function positionSelectionFabs() {
@@ -2413,13 +2927,37 @@ function updateHlFab() {
   btn.hidden = false;
 }
 document.addEventListener('touchend', function () {
-  setTimeout(function () { updateSuggestFab(); updateHlFab(); positionSelectionFabs(); }, 80);
+  setTimeout(function () { updateSuggestFab(); updateHlFab(); positionSelectionFabs(); updateFmtFab(); }, 80);
 }, { passive: true });
 window.addEventListener('scroll', function () {
   if (($('#hlBtn') && !$('#hlBtn').hidden) || ($('#suggestBtn') && !$('#suggestBtn').hidden)) {
     positionSelectionFabs();
   }
+  if ($('#fmtFab') && !$('#fmtFab').hidden) updateFmtFab();
 }, { passive: true });
+
+/* 드래그 선택 바로 위 미니 서식 바 — 누를 때 선택이 풀리지 않게 mousedown을 막는다 */
+var fmtFabEl = $('#fmtFab');
+if (fmtFabEl) {
+  fmtFabEl.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  fmtFabEl.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var f = b.dataset.f;
+    if (S._fabLine) adoptLine(S._fabLine);
+    if (f === 'del') deleteSelection();
+    else fmt(f);
+    updateFmtFab();
+  });
+}
+/* 본문을 새로 톡 친 경우엔 캐시된 드래그 범위를 버린다 (서식이 옛 선택에 붙지 않게) */
+document.addEventListener('click', function (e) {
+  if (!S.editing || !e.target || !e.target.closest) return;
+  if (!e.target.closest('#view .lt')) return;
+  var s = window.getSelection ? window.getSelection() : null;
+  if (!s || s.isCollapsed) S._selRange = null;
+}, true);
 var hlBtnEl = $('#hlBtn');
 if (hlBtnEl) {
   hlBtnEl.addEventListener('pointerdown', function (e) { e.preventDefault(); });
@@ -3312,7 +3850,7 @@ var LEVELS = [];
   for (var i = 1; i <= 50; i++) {
     var nm = '수험생';
     for (var r = 0; r < RANKS.length; r++) { if (i >= RANKS[r][0]) { nm = RANKS[r][1]; break; } }
-    LEVELS.push({ x: Math.round(5 * Math.pow(i - 1, 2)), n: nm, lv: i });
+    LEVELS.push({ x: Math.round(25 * Math.pow(i - 1, 2) + 25 * (i - 1)), n: nm, lv: i });
   }
 })();
 function levelOf(xp) {
@@ -4197,7 +4735,8 @@ function syncMerge(remote, markDirty) {
     }
     /* 풀이 · 깃발 · 간격반복 · 형광펜 · 편집 · 메모 · 들여쓰기 · 삽입 줄 */
     var MAP = [['prog', 'prog'], ['flags', 'flag'], ['srs', 'srs'], ['hl', 'hl'],
-               ['mn', 'mn'], ['ind', 'ind'], ['ed', 'ed'], ['add', 'add']];
+               ['mn', 'mn'], ['ind', 'ind'], ['ed', 'ed'], ['add', 'add'],
+               ['del', 'del'], ['mv', 'mv']];
     MAP.forEach(function (m) {
       var src = remote[m[0]];
       if (!src || typeof src !== 'object') return;
@@ -4247,7 +4786,8 @@ function syncPack() {
   var out = { v: 1, updatedAt: new Date().toISOString(), game: syncGameOut(), pos: posAll() };
   var size = JSON.stringify(out).length, skipped = [];
   var PRI = [['prog', 'prog'], ['flag', 'flags'], ['srs', 'srs'], ['hl', 'hl'],
-             ['mn', 'mn'], ['ind', 'ind'], ['ed', 'ed'], ['add', 'add']];
+             ['mn', 'mn'], ['ind', 'ind'], ['ed', 'ed'], ['add', 'add'],
+             ['del', 'del'], ['mv', 'mv']];
   PRI.forEach(function (p) {
     var obj = {}, over = 0;
     Object.keys(S.kv || {}).forEach(function (k) {
