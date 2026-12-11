@@ -2316,18 +2316,23 @@ function positionSelectionFabs() {
   }
   if (!rect || (rect.width === 0 && rect.height === 0)) return;
 
-  var vw = window.innerWidth || 390;
-  var vh = window.innerHeight || 844;
+  var z = parseFloat(document.documentElement.style.zoom) || 1;
+  var vw = Math.min(document.documentElement.clientWidth || 390, (window.innerWidth || 390) / z);
+  var vh = Math.min(document.documentElement.clientHeight || 844, (window.innerHeight || 844) / z);
+  var rTop = z === 1 ? rect.top : rect.top / z;
+  var rBot = z === 1 ? rect.bottom : rect.bottom / z;
+  var rLeft = z === 1 ? rect.left : rect.left / z;
+  var rRight = z === 1 ? rect.right : rect.right / z;
   var gap = 8;
   var h = 36;
-  var top = rect.bottom + 10;
+  var top = rBot + 10;
   if (top + h > vh - 96) {
-    top = Math.max(58, rect.top - h - 12);
+    top = Math.max(58, rTop - h - 12);
   }
   var wHl = showHl ? (hl.offsetWidth || 92) : 0;
   var wSg = showSg ? (sg.offsetWidth || 102) : 0;
   var totalW = wHl + wSg + (showHl && showSg ? gap : 0);
-  var cx = (rect.left + rect.right) / 2;
+  var cx = (rLeft + rRight) / 2;
   var left = Math.round(cx - totalW / 2);
   if (left < 12) left = 12;
   if (left + totalW > vw - 12) left = Math.max(12, vw - 12 - totalW);
