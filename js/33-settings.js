@@ -45,6 +45,7 @@
     var tl=document.createElement('div'); tl.className='opts';
     [['한 줄씩 읽기','header .frbtn'],['빈칸','header .tools > .kobtn:not(.srchbtn):not(.xpchip):not(.stud):not(.qall):not(.frbtn)'],['같이 묻기','header .qall']].forEach(function(o){ var src=document.querySelector(o[1]); if(!src) return; var b=document.createElement('button'); b.type='button'; b.textContent=src.textContent.trim().replace(/\s+/g,' ')||o[0]; if(src.getAttribute('aria-pressed')==='true'||src.classList.contains('on')) b.classList.add('on'); b.onclick=function(){ ov.classList.remove('on'); src.click(); }; tl.append(b); });
     pn.append(sec('학습 도구',tl));
+    var xb=document.createElement('div'); xb.className='opts'; var xbtn=document.createElement('button'); xbtn.type='button'; xbtn.textContent='손편집 내보내기 (JSON)'; xbtn.onclick=function(){ exportEdits(xbtn); }; xb.append(xbtn); pn.append(sec('내보내기',xb));
     if(window.SQEDIT){ var E=SQEDIT.edits(), ids0=Object.keys(E);
       var SO=(window.__SQSTRUCT&&__SQSTRUCT.ops())||[];
       var LOG=ids0.map(function(id){ return {k:'e',id:id,t:Date.parse(E[id].at||0)||0}; }).concat(SO.map(function(o){ return {k:'s',o:o,t:o.at||0}; })).sort(function(a,b){ return b.t-a.t; });
@@ -144,4 +145,21 @@
   add();
   window.SQSET={open:open, openLog:openLog};
   (function hideStudy(n){ var b=[].slice.call(document.querySelectorAll('nav button')).find(function(x){var sp=x.querySelector('span'); return sp&&sp.textContent.trim()==='공부'}); if(b) b.style.display='none'; else if(n<20) setTimeout(function(){hideStudy(n+1)},300); })(0);
+
+  /* 손편집 내보내기: db edits/struct/gledits + 이 기기에만 있는 sqe-ed-* 를 JSON 파일 하나로 */
+  async function exportEdits(btn){
+    var old=btn.textContent; btn.textContent='모으는 중…'; btn.disabled=true;
+    var out={exported:new Date().toISOString(),artifact:'ffc58889-155e-4acd-a5c6-23ae092973aa',note:'edits=줄 손편집(id=lang_절키_줄번호), struct=줄 나누기·새 줄·불릿 이동 기록, gledits=용어 풀이 손편집, localOnly=이 기기에만 저장된 편집. 무시 목록 REVOKE/SREV는 js/32-in-page-editing.js 참조',collections:{},localOnly:{}};
+    try{
+      var db=(window.claude&&claude.use)?await claude.use('db'):null;
+      if(db){ for(var c of ['edits','struct','gledits']){ try{ var qs=await db.collection(c).get(); var docs=qs.docs||[]; if(!docs.length&&qs.forEach) qs.forEach(function(d){docs.push(d)}); out.collections[c]=docs.map(function(d){ return {id:d.id,data:d.data?d.data():d}; }); }catch(e){ out.collections[c]={error:String(e)}; } } }
+      for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^sqe-ed-/.test(k)){ var id=k.slice(7), inDb=(out.collections.edits||[]).some&&out.collections.edits.some(function(x){return x.id===id}); if(!inDb){ try{ out.localOnly[id]=JSON.parse(localStorage.getItem(k)); }catch(e){ out.localOnly[id]=localStorage.getItem(k); } } } }
+      var txt=JSON.stringify(out,null,1), name='sqe1-hand-edits-'+out.exported.slice(0,10)+'.json';
+      var ok=false; try{ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'})); a.download=name; document.body.append(a); a.click(); a.remove(); ok=true; }catch(e){}
+      try{ await navigator.clipboard.writeText(txt); btn.textContent=(ok?'파일 저장 + ':'')+'클립보드 복사됨'; }catch(e){ btn.textContent=ok?'파일로 저장됨':'저장 실패'; }
+      var n=Object.keys(out.collections).map(function(c){ var v=out.collections[c]; return c+' '+(v.length||0); }).join(', ');
+      btn.title=n; btn.textContent+=' ('+n+')';
+    }catch(e){ btn.textContent='실패: '+e; }
+    btn.disabled=false; setTimeout(function(){ btn.textContent=old; },8000);
+  }
 })();
