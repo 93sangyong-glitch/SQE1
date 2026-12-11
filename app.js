@@ -1760,15 +1760,29 @@ function backToQuestion() {
   S._backFromNote = null;
   updateBackToQBtn();
   setMode('drill');
-  if (b && S.list && S.list.length) {
+  if (b && S.list) {
     var idx = -1;
     for (var k = 0; k < S.list.length; k++) {
       if (S.list[k].i === b.qid) { idx = k; break; }
     }
-    S.qi = idx >= 0 ? idx : Math.min(b.qi || 0, S.list.length - 1);
-    saveDrillPos();
-    renderDrill();
-    window.scrollTo(0, 0);
+    if (idx < 0 && b.qid) {
+      var all = (typeof allQ === 'function') ? allQ() : [];
+      var qObj = null;
+      for (var j = 0; j < all.length; j++) {
+        if (all[j].i === b.qid) { qObj = all[j]; break; }
+      }
+      if (qObj) {
+        idx = Math.min(b.qi || 0, S.list.length);
+        S.list.splice(idx, 0, qObj);
+      }
+    }
+    if (S.list.length) {
+      S.qi = idx >= 0 ? idx : Math.min(b.qi || 0, S.list.length - 1);
+      saveDrillPos();
+      renderDrill();
+      var sy = b.scrollY || 0;
+      requestAnimationFrame(function () { window.scrollTo(0, sy); });
+    }
   }
 }
 function gotoNote(q) {
@@ -1776,7 +1790,7 @@ function gotoNote(q) {
   var roman = (m && m[1]) || qRoman(q);
   var subL = m && m[2], subN = m && m[3];
   var tab = q.t;
-  var ret = { qi: S.qi, qid: q.i, num: (S.qi || 0) + 1 };
+  var ret = { qi: S.qi, qid: q.i, num: (S.qi || 0) + 1, scrollY: window.scrollY || 0 };
   hideResume();
   setMode('read');
   S._backFromNote = ret;
