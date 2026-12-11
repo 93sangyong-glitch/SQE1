@@ -1029,18 +1029,29 @@ function exitEdit() {
 }
 function startEdit(span) {
   if (!span) return;
+  if (S.sel === span) {
+    if (span.getAttribute('contenteditable') !== 'true') {
+      span.setAttribute('contenteditable', 'true');
+      span.focus();
+    }
+    return;
+  }
   if (S.sel && S.sel !== span) saveLine(S.sel);
   S.sel = span;
   $$('.pick').forEach(function (x) { x.classList.remove('pick'); });
   span.classList.add('pick');
   span.setAttribute('contenteditable', 'true');
   span.focus();
-  try {
-    var r = document.createRange();
-    r.selectNodeContents(span);
-    r.collapse(true);
-    var s = getSelection(); s.removeAllRanges(); s.addRange(r);
-  } catch (e) {}
+  var selNow = getSelection();
+  if (!selNow || selNow.isCollapsed) {
+    try {
+      var r = document.createRange();
+      r.selectNodeContents(span);
+      r.collapse(true);
+      selNow.removeAllRanges();
+      selNow.addRange(r);
+    } catch (e) {}
+  }
   showBar('edit');
 }
 function showBar(kind) {
@@ -1069,6 +1080,16 @@ function showBar(kind) {
   tools.appendChild(btn('←', function () { indent(-1); }, '상위 불릿'));
   tools.appendChild(sep());
   tools.appendChild(btn('메모', function () { editMemo(id); }));
+  tools.appendChild(btn('선택 삭제', function () {
+    if (!S.sel) return;
+    var s = getSelection();
+    if (s && s.rangeCount && !s.isCollapsed && S.sel.contains(s.anchorNode)) {
+      s.deleteContents();
+      saveLine(S.sel);
+    } else {
+      toast('지울 글자를 먼저 드래그하세요');
+    }
+  }, '드래그한 부분 지우기'));
   tools.appendChild(btn('줄 나누기', function () { splitLine(); }));
   tools.appendChild(sep());
   tools.appendChild(btn('↶', function () { undo(); }, '되돌리기'));
