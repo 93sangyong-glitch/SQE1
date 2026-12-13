@@ -646,6 +646,32 @@ body[data-mode="drill"] #editBtn{display:none!important}
 .drill-drawer .toolbar{margin:0 0 8px}
 .drill-drawer .counts{margin:0;padding:2px 0 0}
 
+/* '안 푼 문제만' — 이 범위를 다 풀었을 때 */
+.alldone{
+  margin:14px 0 10px;padding:22px 18px 18px;border-radius:20px;
+  background:var(--bg-surface);border:1px solid var(--hairline);
+  box-shadow:var(--shadow-card);text-align:center;
+}
+.alldone .ad-ico{
+  width:52px;height:52px;margin:0 auto 10px;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--accent-tint);color:var(--accent-ink);font-size:23px;font-weight:800;
+  box-shadow:inset 0 0 0 1.5px var(--accent-line);
+}
+.alldone .ad-t{font-size:15.4px;font-weight:750;letter-spacing:-.02em;color:var(--text-primary);line-height:1.45}
+.alldone .ad-t b{color:var(--accent-ink)}
+.alldone .ad-s{margin:7px 0 14px;font-size:12.8px;line-height:1.62;color:var(--text-muted)}
+.alldone .ad-s .ok{color:var(--ok);font-weight:700}
+.alldone .ad-s .bd{color:var(--red);font-weight:700}
+.alldone .ad-btn{
+  display:block;width:100%;margin-top:8px;padding:11px 14px;border-radius:14px;
+  border:1px solid var(--hairline-strong);background:var(--bg-subtle);
+  color:var(--text-primary);font-size:13.6px;font-weight:700;letter-spacing:-.01em;cursor:pointer;
+}
+.alldone .ad-btn:active{transform:scale(.985)}
+.alldone .ad-btn.pri{background:var(--accent);border-color:transparent;color:#fff;box-shadow:var(--shadow-card)}
+.alldone .ad-btn.armed{background:var(--red);border-color:transparent;color:#fff}
+
 .suggest-fab{bottom:calc(166px + var(--safe-b) + var(--kb))}
 .hl-fab.near-sel,.suggest-fab.near-sel{
   bottom:auto;right:auto;transform:none;z-index:48;
@@ -998,3 +1024,96 @@ body.editing .lt:empty{display:inline-block;min-height:1.35em;min-width:2.2em}
 .bar-tools button.restore{color:var(--text-faint)}
 .bar-tools button.restore.on{color:var(--accent-ink);background:var(--accent-tint);box-shadow:inset 0 0 0 1.2px var(--accent-line)}
 .bar-tools button:disabled{opacity:.42}
+
+/* ── 팟캐스트 이어듣기 — 최근 트랙 · 트랙별 진행 ─────────────── */
+.ep{position:relative;overflow:hidden}
+.ep .ep-pg{
+  position:absolute;left:12px;right:12px;bottom:2px;height:2px;border-radius:2px;
+  background:var(--bg-subtle-2);overflow:hidden;pointer-events:none;
+}
+.ep .ep-pg i{display:block;height:100%;background:var(--accent);opacity:.5}
+.pod-recent{margin:0 0 10px}
+.pod-recent .pr-lb{
+  font-family:var(--mono);font-size:9.8px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-faint);padding:0 2px 6px;
+}
+.ep.prec{
+  background:linear-gradient(180deg,var(--accent-tint),var(--bg-surface) 82%);
+  box-shadow:inset 0 0 0 .8px var(--accent-line);
+}
+.ep.prec .ep-st{background:var(--accent);color:#fff}
+.ep.prec .ep-tx span{color:var(--accent-ink);opacity:.85}
+
+/* ── 목차 '권 지도' — 장 번호 · 제목 · 상태 · 메타 ──────────── */
+.drawer-head .toc-prog{
+  margin-left:auto;margin-right:4px;white-space:nowrap;
+  font-family:var(--mono);font-size:10px;letter-spacing:.02em;color:var(--text-faint);
+}
+.toc a.toc-row{padding:8px 10px 9px}
+.toc a.toc-row .tr{display:flex;align-items:baseline;gap:7px;min-width:0}
+.toc a.toc-row .tn{
+  flex:0 0 auto;min-width:12px;text-align:right;
+  font-family:var(--mono);font-size:10.2px;font-weight:700;color:var(--text-faint);letter-spacing:.02em;
+}
+.toc a.toc-row .tt{
+  flex:1;min-width:0;font-size:13.4px;font-weight:650;color:var(--text-body);line-height:1.38;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.toc a.toc-row .ts{flex:0 0 auto;font-size:9.6px;font-weight:700;letter-spacing:.01em;color:var(--text-faint)}
+.toc a.toc-row .tm{
+  display:block;margin:2px 0 0 19px;
+  font-family:var(--mono);font-size:9.8px;color:var(--text-faint);letter-spacing:.01em;
+}
+.toc a.toc-row.read .tn,.toc a.toc-row.read .ts{color:var(--ok-ink)}
+.toc a.toc-row.read .tt{color:var(--text-muted)}
+.toc a.toc-row.now{background:var(--accent-tint)}
+.toc a.toc-row.now .tn,.toc a.toc-row.now .ts{color:var(--accent-ink)}
+.toc a.toc-row.now .tt{color:var(--accent-ink);font-weight:750}
+
+/* ══ 2026-12-12 · 편집모드 개선 ══════════════════════════════════
+   ① 편집완료 버튼을 늘 보이는 자리(힌트 줄 오른쪽)에 둔다
+   ② 드래그 선택 툴바에 「편집」 버튼
+   ③ 강조(파란 글씨)인데 굵지 않은 표기 = span.hl             */
+.bar-hint{
+  display:flex;align-items:center;gap:8px;
+  padding:0 2px 3px;min-width:0;
+}
+.bar-hint .bh-id{
+  flex:0 1 auto;min-width:0;max-width:46%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--mono);font-size:10.8px;color:var(--text-muted);
+}
+.bar-hint .bh-id b{color:var(--text-primary);font-weight:650}
+.bar-hint .bh-tip{
+  flex:1 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  text-align:right;font-size:10.6px;color:var(--text-faint);
+}
+.bar-hint .bh-done{
+  flex:0 0 auto;height:30px;padding:0 13px;
+  border-radius:999px;border:none;
+  background:var(--accent);color:#fff;
+  font-size:12.2px;font-weight:750;letter-spacing:-.01em;
+  box-shadow:0 2px 10px rgba(236,72,153,.26);
+  white-space:nowrap;cursor:pointer;
+}
+.bar-hint .bh-done:active{transform:scale(.96)}
+@media (max-width:430px){.bar-hint .bh-tip{display:none}}
+
+/* 선택 툴바 — 편집 · 형광펜 · 수정 제안 */
+#editSelBtn.near-sel{
+  background:var(--bg-glass);color:var(--text-primary);
+  font-weight:700;
+}
+
+/* 강조: 굵지 않은 파란 글씨 */
+.lt span.hl{color:var(--blue);font-weight:400;letter-spacing:-.014em}
+.lt span.hl .eg{color:var(--blue);opacity:.72;font-weight:500}
+.lt strong span.hl,.lt span.hl strong{font-weight:700}
+html.blind .lt span.hl,html.blind .lt span.hl *{color:transparent!important;text-shadow:none!important}
+html.blind .lt span.hl{
+  background:var(--bg-subtle-2);border-radius:5px;padding:0 2px;
+  box-shadow:inset 0 0 0 .5px var(--hairline);font-weight:700;
+}
+html.blind .lt span.hl.revealed,html.blind .lt span.hl.revealed *{color:var(--blue)!important}
+html.blind .lt span.hl.revealed{background:none;box-shadow:none}
