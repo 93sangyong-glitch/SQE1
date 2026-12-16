@@ -3953,11 +3953,8 @@ var PALS = {
 var PALKEYS = ['d', 'g', 'n', 'r', 'm', 'b', 's', 'o', 'j', 'ch', 'k', 't', 'p', 'h'];
 function palFor(i) { return PALKEYS[Math.abs(i || 0) % PALKEYS.length]; }
 
-/* 듣기·노트북 장식은 그림 위에 얹는 작은 SVG (크기에 맞춰 같이 줄어든다) */
-var HP_SVG = '<svg class="pkl-hp" viewBox="0 0 64 64" aria-hidden="true">' +
-  '<path d="M10.5 41a21.5 21.5 0 0 1 43 0" fill="none" stroke="#4A4356" stroke-width="4.6" stroke-linecap="round"/>' +
-  '<rect x="6" y="37.5" width="9.4" height="15.5" rx="4.7" fill="#4A4356"/>' +
-  '<rect x="48.6" y="37.5" width="9.4" height="15.5" rx="4.7" fill="#4A4356"/></svg>';
+/* 노트북 장식은 그림 위에 얹는 작은 SVG (크기에 맞춰 같이 줄어든다).
+   헤드폰은 자음 캐릭터에 귀가 없어 몸통에 걸쳐 보이므로 얹지 않는다(PALS는 원본 그림 그대로). */
 var LAP_SVG = '<svg class="pkl-lap" viewBox="0 0 64 64" aria-hidden="true">' +
   '<rect x="10" y="56.4" width="44" height="5.8" rx="2.9" fill="#C9C9D4"/>' +
   '<rect x="16.5" y="44.2" width="31" height="12.6" rx="2.4" fill="#F5F5F9" stroke="#C6C6D0" stroke-width="1.4"/>' +
@@ -3971,7 +3968,7 @@ function mascot(kind, opts) {
     (opts.happy ? ' pkl-happy' : '') + (opts.sad ? ' pkl-sad' : '');
   return '<span class="' + cls + '" data-pkl="' + key + '" aria-hidden="true">' +
     '<img src="' + p.img + '" alt="" draggable="false" decoding="async">' +
-    (opts.headphones ? HP_SVG : '') + (opts.laptop ? LAP_SVG : '') + '</span>';
+    (opts.laptop ? LAP_SVG : '') + '</span>';
 }
 
 /* ── 읽기 설정 ─────────────────────────────────────────────── */
